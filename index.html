@@ -1,0 +1,2702 @@
+<!-- Mob Rules — Created by Nityant Singhal | © 2026 Nityant Singhal (MIT License) -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mob Rules — 3D Fiery Urban .io</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --red-1: #ef4444;
+      --red-2: #ff3b30;
+      --ember: #ff6b35;
+      --gold: #fbbf24;
+      --gold-2: #f59e0b;
+      --glass: rgba(14, 10, 12, 0.80);
+      --glass-strong: rgba(16, 11, 14, 0.92);
+      --border: rgba(255, 86, 64, 0.34);
+      --border-bright: rgba(251, 191, 36, 0.55);
+      --text: #fff7f5;
+      --muted: #fca5a5;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #14080a;
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+    }
+
+    /* Fullscreen WebGL canvas */
+    #canvasWrap { position: fixed; inset: 0; z-index: 1; }
+    #canvasWrap canvas { display: block; width: 100%; height: 100%; }
+
+    /* Ambient fiery ember particles layer on overlays */
+    #sparkCanvas {
+      position: fixed; inset: 0; z-index: 12; pointer-events: none; opacity: 0.75;
+    }
+
+    /* 2D pooled floating team labels & edge arrows */
+    #labelsLayer {
+      position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden;
+    }
+    .team-pill {
+      position: absolute; transform: translate(-50%, -100%);
+      display: flex; flex-direction: column; align-items: center;
+      will-change: transform, left, top; pointer-events: none;
+    }
+    .team-pill-name {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+      text-shadow: -1px -1px 0 #090506, 1px -1px 0 #090506, -1px 1px 0 #090506, 1px 1px 0 #090506, 0 2px 4px rgba(0,0,0,0.8);
+      white-space: nowrap; margin-bottom: 1px; line-height: 1;
+    }
+    .team-pill-count {
+      min-width: 30px; padding: 1px 8px; border-radius: 999px;
+      font-size: 12px; font-weight: 900; color: #fff; text-align: center;
+      border: 1.5px solid rgba(255,255,255,0.88);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+      line-height: 1.25;
+    }
+    .metal-pill {
+      position: absolute; transform: translate(-50%, -100%);
+      padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 900;
+      color: #090506; border: 1.5px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6); pointer-events: none;
+      will-change: left, top;
+    }
+    .edge-arrow {
+      position: absolute; transform: translate(-50%, -50%);
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none; will-change: left, top, transform;
+    }
+    .edge-arrow-shape {
+      width: 0; height: 0;
+      border-left: 10px solid transparent; border-right: 10px solid transparent;
+      border-bottom: 18px solid #ef4444;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
+    }
+    .edge-arrow-num {
+      position: absolute; font-size: 10px; font-weight: 900; color: #fff;
+      text-shadow: 0 1px 3px #000, -1px -1px 0 #000, 1px 1px 0 #000;
+      white-space: nowrap;
+    }
+
+    /* Taunt popup */
+    #toastWrap {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      z-index: 45; display: flex; flex-direction: column; gap: 6px;
+      align-items: center; pointer-events: none;
+    }
+    .toast {
+      background: linear-gradient(135deg, rgba(28,10,12,0.95), rgba(69,10,10,0.92));
+      border: 1.5px solid var(--gold); color: #fef3c7;
+      padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      box-shadow: 0 8px 24px rgba(239,68,68,0.35);
+      animation: toastPop 0.2s cubic-bezier(0.2, 1.3, 0.4, 1);
+      letter-spacing: 0.3px;
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Glass cards & glossy fiery buttons */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+      border-radius: 24px;
+    }
+    .btn {
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px; font-weight: 800; color: #fff;
+      background: rgba(38, 18, 22, 0.85);
+      padding: 10px 14px; font-size: 13px;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { background: rgba(65, 24, 28, 0.95); border-color: rgba(255, 107, 53, 0.65); }
+    .btn:active { transform: scale(0.95); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-fire {
+      background: linear-gradient(135deg, #ff3b30 0%, #ef4444 45%, #ff6b35 100%);
+      border: 1px solid #fecaca;
+      color: #fff;
+      box-shadow: 0 8px 26px rgba(239, 68, 68, 0.5), inset 0 2px 0 rgba(255,255,255,0.32);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.35);
+    }
+    .btn-fire:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 34px rgba(255, 59, 48, 0.72), inset 0 2px 0 rgba(255,255,255,0.45);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 65%, #ea580c 100%);
+      border: 1px solid #fef3c7; color: #1a0b04;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.42);
+    }
+    .btn-pill { border-radius: 999px; }
+
+    /* Overlays */
+    .overlay {
+      position: fixed; inset: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: center;
+      padding: 14px;
+      background: radial-gradient(circle at center, rgba(20,6,8,0.28) 0%, rgba(10,4,6,0.68) 100%);
+    }
+    .hidden { display: none !important; }
+
+    /* Home Screen Layout */
+    #homePanel {
+      width: min(760px, 100%); max-height: 94vh;
+      display: flex; flex-direction: column; padding: 18px 20px; gap: 12px;
+      position: relative; z-index: 2;
+    }
+    .logo-title {
+      font-size: clamp(36px, 6vw, 56px);
+      font-weight: 900; letter-spacing: 2px; line-height: 0.95;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fff7ed 0%, #fbbf24 38%, #ff3b30 82%, #b91c1c 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(239, 68, 68, 0.55));
+    }
+    .currency-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(24, 12, 16, 0.9); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 900;
+    }
+    .scroll-y { overflow-y: auto; padding-right: 4px; }
+    .scroll-y::-webkit-scrollbar { width: 6px; }
+    .scroll-y::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); border-radius: 999px; }
+    .scroll-y::-webkit-scrollbar-thumb { background: rgba(239,68,68,0.5); border-radius: 999px; }
+
+    .species-strip {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px;
+    }
+    .sp-card {
+      padding: 7px 6px; border-radius: 14px; cursor: pointer;
+      background: rgba(30, 14, 18, 0.8); border: 1.5px solid rgba(255,255,255,0.1);
+      text-align: center; transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .sp-card:hover { background: rgba(54, 22, 26, 0.95); }
+    .sp-card.active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(239,68,68,0.28), rgba(180,30,20,0.22));
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+    }
+
+    .nav-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    @media (max-width: 600px) { .nav-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .notif-dot {
+      position: absolute; top: -4px; right: -4px;
+      min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+      background: #ff3b30; color: #fff; font-size: 10px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid #fef3c7; box-shadow: 0 2px 8px rgba(255,59,48,0.8);
+    }
+
+    /* Modals */
+    .modal-card {
+      width: min(760px, 100%); max-height: 90vh;
+      display: flex; flex-direction: column; padding: 18px 20px; gap: 12px;
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;
+    }
+    .modal-title { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; color: #fef3c7; }
+
+    /* Colors Grid */
+    .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+    .color-card {
+      border-radius: 14px; padding: 8px; cursor: pointer;
+      background: rgba(24, 12, 16, 0.88); border: 1.5px solid rgba(255,255,255,0.1);
+      text-align: center; transition: transform 0.1s, border-color 0.15s;
+    }
+    .color-card.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(251,191,36,0.35); }
+    .color-swatch {
+      width: 100%; height: 34px; border-radius: 9px; margin-bottom: 6px;
+      border: 1.5px solid rgba(255,255,255,0.28);
+      box-shadow: inset 0 -6px 12px rgba(0,0,0,0.22);
+    }
+
+    /* Challenges List */
+    .ch-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ch-tab {
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(36, 16, 20, 0.85); border: 1px solid rgba(255,255,255,0.14);
+      cursor: pointer; color: #fecaca;
+    }
+    .ch-tab.active { background: var(--red-1); color: #fff; border-color: #fef3c7; }
+    .ch-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 14px;
+      background: rgba(28, 14, 18, 0.85); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .ch-item.ready { border-color: var(--gold); background: rgba(78, 22, 12, 0.45); }
+    .ch-bar { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 4px; }
+    .ch-bar > div { height: 100%; background: linear-gradient(90deg, #ff3b30, #fbbf24); }
+
+    /* In-Game HUD */
+    #hud {
+      position: fixed; inset: 0; z-index: 20; pointer-events: none;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .hud-chip {
+      pointer-events: auto;
+      background: rgba(14, 9, 12, 0.78); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-weight: 900; font-size: 13px; color: #fff;
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    .hud-center-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .hud-timer { font-size: 24px; font-weight: 900; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+    .hud-board {
+      width: 172px; background: rgba(14, 9, 12, 0.76); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 8px;
+      font-size: 11px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .hud-board-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 2px 6px; border-radius: 7px;
+    }
+    .hud-board-row.me { background: rgba(239, 68, 68, 0.32); border: 1px solid rgba(251,191,36,0.45); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; border: 1px solid #fff; }
+
+    .hud-bottom { display: flex; align-items: flex-end; justify-content: center; gap: 14px; }
+    .pwr-btn {
+      pointer-events: auto; cursor: pointer; position: relative;
+      width: 82px; height: 82px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #451214, #17080a);
+      border: 3px solid var(--ember);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; box-shadow: 0 10px 26px rgba(0,0,0,0.6), 0 0 16px rgba(255,59,48,0.35);
+      transition: transform 0.1s;
+    }
+    .pwr-btn:active { transform: scale(0.92); }
+    .pwr-btn.locked { border-color: #64748b; filter: grayscale(0.75); box-shadow: 0 6px 16px rgba(0,0,0,0.5); }
+    .pwr-key {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      background: var(--gold); color: #180904; font-size: 10px; font-weight: 900;
+      padding: 1px 7px; border-radius: 999px; border: 1.5px solid #fff;
+    }
+    .pwr-uses {
+      position: absolute; bottom: -5px; right: 0;
+      background: #14080a; border: 1.5px solid var(--gold); color: #fef3c7;
+      font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
+    }
+    .pwr-lock-txt { font-size: 10px; font-weight: 900; color: #cbd5e1; margin-top: 2px; }
+
+    /* Input controls */
+    .inp {
+      background: rgba(24, 12, 16, 0.92); border: 1.5px solid rgba(255,255,255,0.16);
+      border-radius: 12px; padding: 9px 12px; color: #fff; font-weight: 800; font-size: 14px;
+      outline: none; width: 100%;
+    }
+    .inp:focus { border-color: var(--gold); box-shadow: 0 0 12px rgba(251,191,36,0.25); }
+
+    #saveBadge {
+      opacity: 0; transition: opacity 0.25s;
+      font-size: 10px; font-weight: 800; color: #86efac;
+      background: rgba(6, 78, 59, 0.85); border: 1px solid #34d399;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    #waveBanner {
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #0284c7);
+      border: 1.5px solid #e0f2fe; color: #fff;
+      font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 999px;
+      letter-spacing: 0.6px; animation: pulse 0.8s infinite alternate;
+    }
+    @keyframes pulse { from { transform: scale(0.97); } to { transform: scale(1.04); } }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .rule-box {
+      background: rgba(28, 14, 18, 0.85); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 11px; font-size: 12px; line-height: 1.45;
+    }
+    .rule-box h4 { color: var(--gold); font-size: 13px; margin-bottom: 4px; font-weight: 900; }
+    .diff-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .diff-btn.active { background: var(--red-1); border-color: var(--gold); color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="canvasWrap"></div>
+  <div id="labelsLayer"></div>
+  <canvas id="sparkCanvas"></canvas>
+  <div id="toastWrap"></div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button id="btnHudPause" class="btn btn-pill" style="pointer-events:auto;padding:7px 12px;font-size:12px;">⏸ Menu</button>
+        <button id="btnHudMute" class="btn btn-pill" style="pointer-events:auto;padding:7px 11px;font-size:12px;">🔊</button>
+        <span id="saveBadge">💾 Saved</span>
+      </div>
+
+      <div class="hud-center-wrap">
+        <div class="hud-chip" style="padding:5px 16px;">
+          <span id="hudTimer" class="hud-timer">03:00</span>
+          <span style="opacity:0.4;">|</span>
+          <span id="hudRank" style="color:var(--gold);font-size:14px;">#1 / 15</span>
+          <span style="opacity:0.4;">|</span>
+          <span id="hudMyCount" style="color:#ff8a7a;font-size:14px;">👥 1</span>
+        </div>
+        <div id="waveBanner" class="hidden">🌊 HIGH-TIDE WAVE INCOMING!</div>
+      </div>
+
+      <div class="hud-board" id="hudBoard"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <button id="btnPwrQ" class="pwr-btn locked" title="+20 Recruits (Q)">
+        <span class="pwr-key">Q</span>
+        <span style="font-size:22px;line-height:1;">🔥</span>
+        <span style="font-size:10px;font-weight:900;color:#fef3c7;">+20</span>
+        <span id="pwrQLock" class="pwr-lock-txt">0/30</span>
+        <span id="pwrQUses" class="pwr-uses">2/2</span>
+      </button>
+      <button id="btnPwrE" class="pwr-btn locked" title="Group Sprint (E / Space)">
+        <span class="pwr-key">E</span>
+        <span style="font-size:22px;line-height:1;">⚡</span>
+        <span style="font-size:10px;font-weight:900;color:#fef3c7;">SPRINT</span>
+        <span id="pwrELock" class="pwr-lock-txt">0/30</span>
+        <span id="pwrEUses" class="pwr-uses">2/2</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="homeOverlay" class="overlay">
+    <div id="homePanel" class="glass">
+      <!-- Top Row -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="currency-pill" style="color:#fbbf24;">🪙 <span id="homeCoins">0</span></div>
+          <div class="currency-pill" style="color:#7dd3fc;">💎 <span id="homeDiamonds">0</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="currency-pill" style="color:#fef3c7;">Best = <span id="homeBest" style="color:var(--gold);">0</span> People</div>
+          <button id="btnHomeMute" class="btn btn-pill" style="padding:5px 11px;font-size:13px;" title="Toggle Audio">🔊</button>
+        </div>
+      </div>
+
+      <!-- Hero Title -->
+      <div style="text-align:center;margin:2px 0;">
+        <div class="logo-title">MOB RULES</div>
+        <div style="font-size:11px;font-weight:800;color:#fecaca;letter-spacing:0.8px;text-transform:uppercase;margin-top:4px;">
+          Ember District • Coast • City • 4-Lane Highway
+        </div>
+      </div>
+
+      <!-- Team Name + Spin + Live Mini Species/Color Turntable Preview -->
+      <div style="display:grid;grid-template-columns:108px 1fr;gap:12px;align-items:center;">
+        <div style="background:radial-gradient(circle at 50% 40%, rgba(255,86,64,0.28), rgba(14,8,10,0.92));border:1.5px solid var(--border-bright);border-radius:18px;padding:4px;text-align:center;">
+          <canvas id="previewCanvas" width="96" height="84" style="display:block;margin:0 auto;border-radius:12px;"></canvas>
+          <div id="previewTag" style="font-size:10px;font-weight:900;color:var(--gold);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Human</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="homeTeamName" class="inp" type="text" maxlength="18" value="PseudoIntels233" placeholder="Your Team Name" />
+            <button id="btnSpinName" class="btn" style="flex-shrink:0;padding:9px 12px;" title="Random Funky Name">🎲 Spin</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:800;color:#fecaca;">
+            <span>Active Color:</span>
+            <span id="homeColorDot" class="dot" style="width:13px;height:13px;background:#ef4444;"></span>
+            <span id="homeColorName" style="color:#fff;">Inferno Red</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Species Selector -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#fca5a5;">
+            Species: <span id="homeSpeciesLabel" style="color:var(--gold);">Human</span>
+          </span>
+          <div style="display:flex;gap:4px;">
+            <button class="ch-tab active" data-spcat="all">All (10)</button>
+            <button class="ch-tab" data-spcat="Classic">Classic</button>
+            <button class="ch-tab" data-spcat="Animals">Animals</button>
+            <button class="ch-tab" data-spcat="Robots">Robots</button>
+            <button class="ch-tab" data-spcat="Celestial">Celestial</button>
+          </div>
+        </div>
+        <div id="homeSpeciesGrid" class="species-strip scroll-y" style="max-height:132px;"></div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="nav-grid">
+        <button id="btnOpenColors" class="btn">🎨 Colors</button>
+        <button id="btnOpenChallenges" class="btn" style="position:relative;">
+          🏆 Challenges
+          <span id="chNotifDot" class="notif-dot hidden">0</span>
+        </button>
+        <button id="btnOpenRules" class="btn">📖 Rules</button>
+        <button id="btnOpenSettings" class="btn">⚙️ Settings</button>
+      </div>
+
+<!-- Primary PLAY CTA -->
+      <button id="btnPlaySetup" class="btn btn-fire btn-pill" style="width:100%;padding:15px;font-size:22px;letter-spacing:1.8px;">
+        🔥 PLAY
+      </button>
+      <div style="text-align:center;font-size:10px;font-weight:700;color:#fca5a5;opacity:0.85;letter-spacing:0.4px;">
+        © 2026 Nityant Singhal • Built with Three.js
+      </div>
+    </div>
+  </div>
+
+  <!-- PRE-GAME SETUP MODAL -->
+  <div id="setupOverlay" class="overlay hidden">
+    <div class="glass modal-card" style="max-width:560px;">
+      <div class="modal-head">
+        <div class="modal-title">🔥 Match Setup</div>
+        <button class="btn btn-pill" data-close="setupOverlay" style="padding:5px 12px;">✕</button>
+      </div>
+
+      <!-- Kid-Friendly Timer Presets + Manual Timer -->
+      <div>
+        <div style="font-size:11px;font-weight:900;color:#fca5a5;text-transform:uppercase;margin-bottom:6px;">Quick Timer Presets</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button class="ch-tab" data-preset="60">1m</button>
+          <button class="ch-tab" data-preset="120">2m</button>
+          <button class="ch-tab active" data-preset="180">3m</button>
+          <button class="ch-tab" data-preset="300">5m</button>
+          <button class="ch-tab" data-preset="450">7.5m</button>
+          <button class="ch-tab" data-preset="600">10m</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;font-weight:900;color:#fca5a5;text-transform:uppercase;display:block;margin-bottom:4px;">Minutes (0–12)</label>
+            <input id="setupMin" class="inp" type="number" min="0" max="12" value="3" />
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:900;color:#fca5a5;text-transform:uppercase;display:block;margin-bottom:4px;">Seconds (0–59)</label>
+            <input id="setupSec" class="inp" type="number" min="0" max="59" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Count -->
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#fca5a5;text-transform:uppercase;margin-bottom:4px;">
+          <span>Total Teams (6–40)</span>
+          <span id="setupTeamCountLbl" style="color:var(--gold);font-size:13px;">15 Teams</span>
+        </div>
+        <input id="setupTeamCount" type="range" min="6" max="40" value="15" style="width:100%;accent-color:#ff3b30;" />
+      </div>
+
+      <!-- Difficulty -->
+      <div>
+        <div style="font-size:11px;font-weight:900;color:#fca5a5;text-transform:uppercase;margin-bottom:6px;">AI Difficulty (Fair — No Stat Cheats)</div>
+        <div class="diff-row" id="setupDiffRow">
+          <button class="btn diff-btn" data-diff="Very Easy">Very Easy</button>
+          <button class="btn diff-btn" data-diff="Easy">Easy</button>
+          <button class="btn diff-btn active" data-diff="Medium">Medium</button>
+          <button class="btn diff-btn" data-diff="Hard">Hard</button>
+        </div>
+      </div>
+
+      <button id="btnStartMatch" class="btn btn-fire btn-pill" style="width:100%;padding:14px;font-size:19px;letter-spacing:1.2px;margin-top:4px;">
+        ⚔️ START MATCH
+      </button>
+    </div>
+  </div>
+
+  <!-- COLOR SHOP MODAL (44+ Full-Body Shades) -->
+  <div id="colorsOverlay" class="overlay hidden">
+    <div class="glass modal-card" style="max-width:760px;">
+      <div class="modal-head">
+        <div class="modal-title">🎨 Full-Body Team Colors (44 Shades)</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="currency-pill" style="color:#fbbf24;">🪙 <span id="colorsCoins">0</span></span>
+          <button class="btn btn-pill" data-close="colorsOverlay" style="padding:5px 12px;">✕</button>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#fecaca;">Colors only — 100% skill-based PvP. No hats, crowns, accessories, or stat upgrades.</div>
+      <div id="colorsGrid" class="color-grid scroll-y" style="max-height:64vh;"></div>
+    </div>
+  </div>
+
+  <!-- CHALLENGES MODAL (54 Persistent Challenges) -->
+  <div id="challengesOverlay" class="overlay hidden">
+    <div class="glass modal-card" style="max-width:760px;">
+      <div class="modal-head">
+        <div class="modal-title">🏆 Challenges (54)</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="btnClaimAll" class="btn btn-gold btn-pill" style="padding:5px 12px;font-size:11px;">Claim All</button>
+          <span class="currency-pill" style="color:#7dd3fc;">💎 <span id="chDiamonds">0</span></span>
+          <button class="btn btn-pill" data-close="challengesOverlay" style="padding:5px 12px;">✕</button>
+        </div>
+      </div>
+      <div class="ch-tabs" id="chFilterTabs">
+        <button class="ch-tab active" data-chtier="All">All</button>
+        <button class="ch-tab" data-chtier="Ready">Ready</button>
+        <button class="ch-tab" data-chtier="Easy">Easy</button>
+        <button class="ch-tab" data-chtier="Medium">Medium</button>
+        <button class="ch-tab" data-chtier="Hard">Hard</button>
+        <button class="ch-tab" data-chtier="Expert">Expert</button>
+        <button class="ch-tab" data-chtier="Claimed">Claimed</button>
+      </div>
+      <div id="challengesList" class="scroll-y" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;"></div>
+    </div>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rulesOverlay" class="overlay hidden">
+    <div class="glass modal-card" style="max-width:720px;">
+      <div class="modal-head">
+        <div class="modal-title">📖 How to Play — Mob Rules</div>
+        <button class="btn btn-pill" data-close="rulesOverlay" style="padding:5px 12px;">✕</button>
+      </div>
+      <div class="rules-grid scroll-y" style="max-height:68vh;">
+        <div class="rule-box"><h4>🖱 Mouse & Keyboard</h4>Move your mouse to steer your swarm toward the glowing ground ring (or toggle Hold-to-Steer in Settings). Optional: <b>WASD / Arrows</b> to move, <b>Q / E</b> for powers, <b>Space</b> sprint, <b>P / Esc</b> pause.</div>
+        <div class="rule-box"><h4>⚔️ Exact-Contact PvP</h4>Every team starts fair with <b>1 runner (0 followers)</b>. Only colliding units are converted — NO cheap AoE wipes. Wiping a rival's final unit grants <b>+10 recruits</b> & coins!</div>
+        <div class="rule-box"><h4>🚗 Vehicle & Pit Caps</h4>Moving cars & buses kill at most <b>3 units per hit burst</b>. Fixed pits & dynamic corner <b>Manholes</b> (3s glowing warning ring) only claim units that step inside the rim.</div>
+        <div class="rule-box"><h4>🌊 Coast, Wave & Pier</h4>The South-East coast spawns <b>Silver (+10)</b> & <b>Copper (+5)</b>. Every ~45s a <b>High-Tide Wave</b> pushes units inland! A guaranteed <b>Gold (+15)</b> spawns at the Dead-End Pier tip.</div>
+        <div class="rule-box"><h4>🔥 Shared Powerups</h4>Locked until a team hits <b>30+ members</b> (max <b>2 uses each</b> per match) for BOTH Player & AI: <b>Q = +20 Recruits</b>, <b>E = 5s Group Sprint</b>.</div>
+        <div class="rule-box"><h4>💎 Hard Diamond Revive</h4>Max 1 revive per match. Cost scales by elapsed time decile:<br>0–10%: <b>1💎</b> | 10–20%: <b>2💎</b> | 20–30%: <b>3💎</b> | 30–40%: <b>4💎</b> | 40–50%: <b>6💎</b> | 50–60%: <b>8💎</b> | 60–70%: <b>11💎</b> | 70–80%: <b>14💎</b> | 80–90%: <b>17💎</b> | 90–100%: <b>20💎</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsOverlay" class="overlay hidden">
+    <div class="glass modal-card" style="max-width:480px;">
+      <div class="modal-head">
+        <div class="modal-title">⚙️ Settings & Audio</div>
+        <button class="btn btn-pill" data-close="settingsOverlay" style="padding:5px 12px;">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:800;">Mouse Steering Mode</span>
+          <button id="btnToggleSteer" class="btn btn-pill" style="font-size:12px;">Follow Cursor</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:800;">Graphics Quality</span>
+          <button id="btnToggleGfx" class="btn btn-pill" style="font-size:12px;">High</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:800;">Music</span>
+          <button id="btnToggleMusic" class="btn btn-pill" style="font-size:12px;">ON</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:800;">SFX</span>
+          <button id="btnToggleSfx" class="btn btn-pill" style="font-size:12px;">ON</button>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
+            <span>Master Volume</span><span id="volPct">65%</span>
+          </div>
+          <input id="volSlider" type="range" min="0" max="100" value="65" style="width:100%;accent-color:#ff3b30;" />
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Synth Music Track</div>
+          <div id="trackButtons" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="glass modal-card" style="max-width:340px;text-align:center;">
+      <div class="modal-title" style="justify-content:center;">⏸ Paused</div>
+      <button id="btnResume" class="btn btn-fire btn-pill" style="width:100%;padding:12px;">▶ Resume</button>
+      <button id="btnPauseSettings" class="btn btn-pill" style="width:100%;">⚙️ Settings</button>
+      <button id="btnPauseHome" class="btn btn-pill" style="width:100%;">🏠 Exit Home</button>
+    </div>
+  </div>
+
+  <!-- REVIVE OVERLAY (Hard Time-Scaled 1-20💎) -->
+  <div id="reviveOverlay" class="overlay hidden">
+    <div class="glass modal-card" style="max-width:420px;text-align:center;">
+      <div style="font-size:44px;">💀</div>
+      <div class="modal-title" style="color:#ff6b35;">YOU WERE ELIMINATED!</div>
+      <div style="font-size:13px;color:#fecaca;">
+        Match Elapsed: <b id="revElapsedPct" style="color:#fff;">0%</b> &nbsp;|&nbsp;
+        Balance: <b id="revBal" style="color:#7dd3fc;">0 💎</b>
+      </div>
+      <button id="btnDoRevive" class="btn btn-gold btn-pill" style="width:100%;padding:13px;font-size:16px;">
+        💎 REVIVE (<span id="revCost">1</span> 💎)
+      </button>
+      <div id="revHint" style="font-size:11px;color:#fca5a5;">Respawns with 30% peak crowd + 2s shield</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="btnRevNew" class="btn btn-pill">🔄 New Match</button>
+        <button id="btnRevHome" class="btn btn-pill">🏠 Exit Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="endOverlay" class="overlay hidden">
+    <div class="glass modal-card" style="max-width:500px;text-align:center;">
+      <div id="endBadge" style="display:inline-block;margin:0 auto;padding:4px 14px;border-radius:999px;background:rgba(251,191,36,0.2);border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:900;">APEX MOBSTER</div>
+      <div id="endRankTitle" class="logo-title" style="font-size:38px;">#1 VICTORY</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+        <div class="rule-box" style="padding:8px;"><h4>Peak</h4><b id="endPeak">0</b></div>
+        <div class="rule-box" style="padding:8px;"><h4>Final</h4><b id="endFinal">0</b></div>
+        <div class="rule-box" style="padding:8px;"><h4>Wipes</h4><b id="endWipes">0</b></div>
+        <div class="rule-box" style="padding:8px;"><h4>Converts</h4><b id="endConverts">0</b></div>
+      </div>
+      <div class="rule-box" style="text-align:left;display:flex;justify-content:space-between;align-items:center;">
+        <span id="endCoinBreakdown" style="font-size:12px;color:#fef3c7;">Placement + Wipes</span>
+        <b id="endCoinsTotal" style="color:var(--gold);font-size:18px;">+0 🪙</b>
+      </div>
+      <div id="endNewCh" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(14,116,144,0.22);border:1px solid #38bdf8;border-radius:12px;padding:8px 12px;">
+        <span id="endNewChTxt" style="font-size:12px;color:#7dd3fc;font-weight:800;"></span>
+        <button id="btnEndQuickClaim" class="btn btn-gold btn-pill" style="padding:5px 12px;font-size:11px;">Claim All 💎</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="btnEndHome" class="btn btn-pill" style="padding:12px;">🏠 HOME</button>
+        <button id="btnEndAgain" class="btn btn-fire btn-pill" style="padding:12px;">🔥 PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =====================================================================
+     1. INLINE MERGE BUFFER GEOMETRIES (Three.js r128 safe, no ES modules)
+  ===================================================================== */
+  function mergeBufferGeometries(geos) {
+    let totalVerts = 0;
+    const normed = [];
+    for (let i = 0; i < geos.length; i++) {
+      let g = geos[i];
+      if (!g || !g.attributes || !g.attributes.position) continue;
+      const nonIdx = g.index ? g.toNonIndexed() : g.clone();
+      if (!nonIdx.attributes.normal) nonIdx.computeVertexNormals();
+      totalVerts += nonIdx.attributes.position.count;
+      normed.push(nonIdx);
+    }
+    const pos = new Float32Array(totalVerts * 3);
+    const nrm = new Float32Array(totalVerts * 3);
+    let offset = 0;
+    for (let i = 0; i < normed.length; i++) {
+      const pArr = normed[i].attributes.position.array;
+      const nArr = normed[i].attributes.normal.array;
+      pos.set(pArr, offset);
+      nrm.set(nArr, offset);
+      offset += pArr.length;
+      normed[i].dispose();
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    out.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
+    return out;
+  }
+
+  /* =====================================================================
+     2. DATA: SINGLE CITY, 44 COLORS, 10 SPECIES, 64 FUNKY NAMES, 54 CHALLENGES
+  ===================================================================== */
+  const SAVE_KEY = "mob_rules_save_v5";
+  const MAP_HALF = 110;
+  const REVIVE_COSTS = [1, 2, 3, 4, 6, 8, 11, 14, 17, 20];
+
+  const CITY = {
+    id: "ember", name: "Ember District",
+    sky: 0xfde2c4, fog: 0xf8c9a8, sun: 0xfff3d6, hemiSky: 0xffe4c4, hemiGnd: 0x7c5a4a,
+    ground: 0xc2b2a3, road: 0x3b373a, turf: 0x4f9d59, sand: 0xe6c38d, water: 0x2689b8,
+    bldgPalette: [0xd96b43, 0xe8d5b7, 0xc94f3d, 0xf2e4cf, 0x9e3f35],
+    roof: 0x5c3a31, pier: 0x8b5a2b
+  };
+
+  const COLORS = [
+    // Free Starters
+    { id: "c01", name: "Inferno Red", hex: "#ef4444", price: 0 },
+    { id: "c02", name: "Ember Orange", hex: "#f97316", price: 0 },
+    { id: "c03", name: "Royal Cobalt", hex: "#2563eb", price: 0 },
+    { id: "c04", name: "Emerald Leaf", hex: "#10b981", price: 0 },
+    // Common (150-400)
+    { id: "c05", name: "Sunny Gold", hex: "#eab308", price: 150 },
+    { id: "c06", name: "Sky Pulse", hex: "#0ea5e9", price: 150 },
+    { id: "c07", name: "Bubble Pink", hex: "#ec4899", price: 180 },
+    { id: "c08", name: "Lime Spark", hex: "#84cc16", price: 180 },
+    { id: "c09", name: "Grape Pop", hex: "#9333ea", price: 220 },
+    { id: "c10", name: "Teal Wave", hex: "#14b8a6", price: 220 },
+    { id: "c11", name: "Coral Flame", hex: "#fb7185", price: 260 },
+    { id: "c12", name: "Amber Glow", hex: "#f59e0b", price: 280 },
+    { id: "c13", name: "Indigo Ink", hex: "#4f46e5", price: 320 },
+    { id: "c14", name: "Mint Frost", hex: "#34d399", price: 340 },
+    { id: "c15", name: "Berry Crush", hex: "#be185d", price: 360 },
+    { id: "c16", name: "Steel Slate", hex: "#64748b", price: 400 },
+    // Rare (600-1200)
+    { id: "c17", name: "Crimson Velvet", hex: "#dc2626", price: 600 },
+    { id: "c18", name: "Turquoise Ice", hex: "#06b6d4", price: 650 },
+    { id: "c19", name: "Violet Storm", hex: "#7c3aed", price: 700 },
+    { id: "c20", name: "Mandarin Zing", hex: "#ea580c", price: 750 },
+    { id: "c21", name: "Jade Empire", hex: "#059669", price: 800 },
+    { id: "c22", name: "Orchid Bloom", hex: "#c026d3", price: 850 },
+    { id: "c23", name: "Cerulean Air", hex: "#0284c7", price: 900 },
+    { id: "c24", name: "Rose Quartz", hex: "#f43f5e", price: 950 },
+    { id: "c25", name: "Chartreuse", hex: "#65a30d", price: 1000 },
+    { id: "c26", name: "Copper Clay", hex: "#b45309", price: 1100 },
+    { id: "c27", name: "Electric Periwinkle", hex: "#6366f1", price: 1150 },
+    { id: "c28", name: "Aqua Neon", hex: "#2dd4bf", price: 1200 },
+    // Epic (1500-2800)
+    { id: "c29", name: "Ruby Laser", hex: "#e11d48", price: 1500 },
+    { id: "c30", name: "Solar Flare", hex: "#fb923c", price: 1650 },
+    { id: "c31", name: "Sapphire Deep", hex: "#1d4ed8", price: 1800 },
+    { id: "c32", name: "Amethyst", hex: "#a855f7", price: 1950 },
+    { id: "c33", name: "Viridian", hex: "#047857", price: 2100 },
+    { id: "c34", name: "Magenta Fury", hex: "#d946ef", price: 2250 },
+    { id: "c35", name: "Arctic Cyan", hex: "#22d3ee", price: 2400 },
+    { id: "c36", name: "Bronze Tiger", hex: "#d97706", price: 2600 },
+    { id: "c37", name: "Obsidian Wine", hex: "#881337", price: 2800 },
+    // Inferno / Legend (3500-6000)
+    { id: "c38", name: "Blaze Core", hex: "#ff3b30", price: 3500 },
+    { id: "c39", name: "Plasma Peach", hex: "#ff6b35", price: 3900 },
+    { id: "c40", name: "Crown Gold", hex: "#fbbf24", price: 4400 },
+    { id: "c41", name: "Hyper Mint", hex: "#4ade80", price: 4800 },
+    { id: "c42", name: "Midnight Iris", hex: "#312e81", price: 5200 },
+    { id: "c43", name: "Starlight Ivory", hex: "#f1f5f9", price: 5600 },
+    { id: "c44", name: "Dark Void", hex: "#18181b", price: 6000 }
+  ];
+
+  const SPECIES = [
+    { id: "human", name: "Human", cat: "Classic", icon: "🧑", taunt: "BOOM!", freq: 330, anim: "run" },
+    { id: "cat", name: "Cat", cat: "Classic", icon: "🐱", taunt: "MEOW!", freq: 620, anim: "hop" },
+    { id: "dog", name: "Dog", cat: "Classic", icon: "🐶", taunt: "WOOF!", freq: 240, anim: "trot" },
+    { id: "fox", name: "Fox", cat: "Animals", icon: "🦊", taunt: "YIP!", freq: 520, anim: "trot" },
+    { id: "wolf", name: "Wolf", cat: "Animals", icon: "🐺", taunt: "HOWL!", freq: 190, anim: "trot" },
+    { id: "bear", name: "Bear", cat: "Animals", icon: "🐻", taunt: "ROAR!", freq: 130, anim: "run" },
+    { id: "bot", name: "Unit-01", cat: "Robots", icon: "🤖", taunt: "BEEP!", freq: 780, anim: "run" },
+    { id: "drone", name: "Drone-Pup", cat: "Robots", icon: "🛸", taunt: "ZAP!", freq: 880, anim: "float" },
+    { id: "star", name: "Star-Kin", cat: "Celestial", icon: "⭐", taunt: "SHINE!", freq: 980, anim: "float" },
+    { id: "nova", name: "Nova-Wisp", cat: "Celestial", icon: "💠", taunt: "CHIME!", freq: 1040, anim: "float" }
+  ];
+
+  const FUNKY_NAMES = [
+    "MegaBots","ThumbadHeros","NeverDies","ByStanders","RealFighters","Defenders","FakeKings",
+    "TurboSamosa","GaliGang","ChaiRiders","StreetSharks","PixelPirates","NeonNinjas","BunkSquad",
+    "JugaadCrew","PaniPuriPro","RoadRageRulers","ChappalChamps","MetroMonkeys","SnackAttackers",
+    "TrafficTitans","BiryaniBosses","AutoRickRoll","SwagSoldiers","MemeMafia","ZeroChill",
+    "LateComers","NightOwls","FastFingers","RoofRunners","BlazePack","RedRaptors","EmberFury",
+    "AsphaltAces","PierBandits","AlleyCats","DriftKings","CrosswalkCops","TideDodgers","CurbCrushers",
+    "FireAnts","SpiceSquad","HotShots","MagmaMobs","CinderClub","TorchBearers","SparkPlugs",
+    "FlameHounds","SizzleCrew","LavaLampers","KebabKnight","MangoMania","SamosaSlam","ChilliChaps",
+    "WokStars","NoodleNinjas","TacoTitans","PizzaProwl","BurgerBoss","DonutDrift","WaffleWolves",
+    "CookieMob","ToastTroops","EspressoRun"
+  ];
+
+  // 54 Persistent Subway Surfers-style Challenges
+  const CHALLENGES = [
+    // Easy (1💎) — 18
+    { id:"e01", tier:"Easy", r:1, g:10, name:"Quick Start", desc:"Recruit 10 units in first 10s" },
+    { id:"e02", tier:"Easy", r:1, g:1, name:"Clean Driver", desc:"Finish a full match with 0 car hits" },
+    { id:"e03", tier:"Easy", r:1, g:1, name:"Metallurgist", desc:"Collect Copper, Silver & Gold in 1 match" },
+    { id:"e04", tier:"Easy", r:1, g:25, name:"Growing Mob", desc:"Reach 25 members in a match" },
+    { id:"e05", tier:"Easy", r:1, g:1, name:"First Unlock", desc:"Unlock powerups (reach 30+)" },
+    { id:"e06", tier:"Easy", r:1, g:1, name:"Power Duo", desc:"Use both Q and E in 1 match" },
+    { id:"e07", tier:"Easy", r:1, g:1, name:"First Blood", desc:"Wipe a rival team within 15s" },
+    { id:"e08", tier:"Easy", r:1, g:1, name:"Tide Survivor", desc:"Survive 1 High-Tide push with 0 losses" },
+    { id:"e09", tier:"Easy", r:1, g:1, name:"Bronze Collector", desc:"Collect 1 Copper recruit" },
+    { id:"e10", tier:"Easy", r:1, g:1, name:"Silver Scout", desc:"Collect 1 Silver recruit" },
+    { id:"e11", tier:"Easy", r:1, g:1, name:"Gold Seeker", desc:"Collect 1 Gold recruit" },
+    { id:"e12", tier:"Easy", r:1, g:15, name:"Skirmisher", desc:"Convert 15 rival units in 1 match" },
+    { id:"e13", tier:"Easy", r:1, g:3, name:"Species Curious", desc:"Play with 3 different species" },
+    { id:"e14", tier:"Easy", r:1, g:1, name:"Victory Lap", desc:"Win 1 match on Easy or higher" },
+    { id:"e15", tier:"Easy", r:1, g:5, name:"Color Fan", desc:"Own 5 team colors" },
+    { id: "e16", tier:"Easy", r:1, g:10, name:"Close Call", desc:"Dodge 10 vehicle near-misses" },
+    { id:"e17", tier:"Easy", r:1, g:1, name:"Turf Visitor", desc:"Visit all 3 sports grounds in 1 match" },
+    { id:"e18", tier:"Easy", r:1, g:1, name:"Survivor", desc:"Finish any match alive" },
+    // Medium (2-3💎) — 16
+    { id:"m01", tier:"Medium", r:2, g:30, name:"Blitzkrieg", desc:"Convert 30 people in 20s" },
+    { id:"m02", tier:"Medium", r:3, g:1, name:"Pier Bandit", desc:"Grab Pier Gold (+15) & escape to street" },
+    { id:"m03", tier:"Medium", r:2, g:3, name:"Highway Runner", desc:"Cross all 3 highway sides in 1 match" },
+    { id:"m04", tier:"Medium", r:2, g:50, name:"Squad Leader", desc:"Reach 50 members" },
+    { id:"m05", tier:"Medium", r:2, g:75, name:"Block Captain", desc:"Reach 75 members" },
+    { id:"m06", tier:"Medium", r:3, g:100, name:"Centurion", desc:"Reach 100 members" },
+    { id:"m07", tier:"Medium", r:2, g:3, name:"Gold Hoarder", desc:"Collect 3 Gold recruits lifetime" },
+    { id:"m08", tier:"Medium", r:2, g:5, name:"Silver Stacker", desc:"Collect 5 Silver recruits lifetime" },
+    { id:"m09", tier:"Medium", r:2, g:8, name:"Copper Hoard", desc:"Collect 8 Copper recruits lifetime" },
+    { id:"m10", tier:"Medium", r:3, g:15, name:"Jaywalker", desc:"Cross 15 crosswalks lifetime" },
+    { id:"m11", tier:"Medium", r:2, g:6, name:"Species Hopper", desc:"Play with 6 different species" },
+    { id:"m12", tier:"Medium", r:3, g:5, name:"Sprint Master", desc:"Use Group Sprint 5 times lifetime" },
+    { id:"m13", tier:"Medium", r:3, g:1, name:"Medium Champ", desc:"Win 1st place on Medium" },
+    { id:"m14", tier:"Medium", r:2, g:10, name:"Regular", desc:"Finish 10 matches" },
+    { id:"m15", tier:"Medium", r:2, g:100, name:"Converter I", desc:"Convert 100 rival units lifetime" },
+    { id:"m16", tier:"Medium", r:3, g:1, name:"Last Stand", desc:"Drop to 1 unit and bounce back to 20+" },
+    // Hard (4-5💎) — 12
+    { id:"h01", tier:"Hard", r:5, g:3, name:"Triple Wipe", desc:"Eliminate 3 rival teams in 30s" },
+    { id:"h02", tier:"Hard", r:4, g:1, name:"No-Fall Podium", desc:"Finish Top 3 with 0 pit/manhole losses" },
+    { id:"h03", tier:"Hard", r:4, g:2, name:"Tide Rider", desc:"Survive 2 High-Tide pushes with 0 losses" },
+    { id:"h04", tier:"Hard", r:4, g:50, name:"Mass Conversion", desc:"Convert 50 rival units in 1 match" },
+    { id:"h05", tier:"Hard", r:4, g:150, name:"District Boss", desc:"Reach 150 members" },
+    { id:"h06", tier:"Hard", r:5, g:200, name:"Mega Mob", desc:"Reach 200 members" },
+    { id:"h07", tier:"Hard", r:4, g:6, name:"Traffic Ninja", desc:"6 highway crossings with 0 deaths in 1 match" },
+    { id:"h08", tier:"Hard", r:5, g:2, name:"Double Pier", desc:"Collect 2 Pier Golds in 1 match" },
+    { id:"h09", tier:"Hard", r:4, g:5, name:"Taunt Master", desc:"5 different species taunts in 1 match" },
+    { id:"h10", tier:"Hard", r:4, g:20, name:"Executioner", desc:"20 team wipes lifetime" },
+    { id:"h11", tier:"Hard", r:4, g:250, name:"Converter II", desc:"250 rival converts lifetime" },
+    { id:"h12", tier:"Hard", r:4, g:10, name:"Zoologist", desc:"Play with 10 different species" },
+    // Expert (6-8💎) — 8
+    { id:"x01", tier:"Expert", r:8, g:1, name:"Grand Champion", desc:"Win 1st in 20+ team match (0 revives)" },
+    { id:"x02", tier:"Expert", r:8, g:1, name:"Apex 40", desc:"Win 1st in 40-team match (0 revives)" },
+    { id:"x03", tier:"Expert", r:7, g:1, name:"Hard Purist", desc:"Win on Hard with 0 powerups used" },
+    { id:"x04", tier:"Expert", r:6, g:350, name:"Titan Swarm", desc:"Reach 350 members" },
+    { id:"x05", tier:"Expert", r:6, g:10, name:"Serial Wiper", desc:"10 team wipes in 1 match" },
+    { id:"x06", tier:"Expert", r:7, g:500, name:"Converter III", desc:"500 rival converts lifetime" },
+    { id:"x07", tier:"Expert", r:6, g:15, name:"Chroma King", desc:"Own 15 team colors" },
+    { id:"x08", tier:"Expert", r:8, g:25, name:"Palette Legend", desc:"Own 25 team colors" }
+  ];
+
+  /* =====================================================================
+     3. SAVE / LOAD (auto-save every 2s + on purchases/claims/match end)
+  ===================================================================== */
+  function defaultSave() {
+    return {
+      coins: 500,
+      diamonds: 6,
+      bestPeople: 0,
+      teamName: "PseudoIntels233",
+      species: "human",
+      color: "c01",
+      ownedColors: ["c01", "c02", "c03", "c04"],
+      settings: { mouseMode: "follow", gfx: "high", music: true, sfx: true, vol: 0.65, track: 0 },
+      stats: { matches: 0, gold: 0, silver: 0, copper: 0, wipes: 0, converts: 0, crosswalks: 0, nearMiss: 0, sprints: 0, speciesPlayed: ["human"] },
+      chProg: {},
+      chClaimed: []
+    };
+  }
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultSave();
+      const p = JSON.parse(raw);
+      const d = defaultSave();
+      const merged = {
+        ...d, ...p,
+        settings: { ...d.settings, ...(p.settings || {}) },
+        stats: { ...d.stats, ...(p.stats || {}) },
+        chProg: p.chProg || {},
+        chClaimed: Array.isArray(p.chClaimed) ? p.chClaimed : [],
+        ownedColors: Array.isArray(p.ownedColors) ? p.ownedColors : ["c01","c02","c03","c04"]
+      };
+      if (!SPECIES.some(s => s.id === merged.species)) merged.species = "human";
+      return merged;
+    } catch (e) { return defaultSave(); }
+  }
+  let save = loadSave();
+  let saveTimer = null;
+  function persist(show = false) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+      if (show) {
+        const b = document.getElementById("saveBadge");
+        if (b) { b.style.opacity = "1"; clearTimeout(saveTimer); saveTimer = setTimeout(() => b.style.opacity = "0", 1000); }
+      }
+    } catch (e) {}
+  }
+
+  function addChProg(id, val, isSet = false) {
+    const cur = save.chProg[id] || 0;
+    const next = isSet ? Math.max(cur, val) : cur + val;
+    save.chProg[id] = next;
+  }
+  function readyChallengeCount() {
+    let n = 0;
+    for (const c of CHALLENGES) {
+      if (!save.chClaimed.includes(c.id) && (save.chProg[c.id] || 0) >= c.g) n++;
+    }
+    return n;
+  }
+
+  /* =====================================================================
+     4. PROCEDURAL WEB AUDIO ENGINE (SFX + 4 SYNTH MUSIC TRACKS)
+  ===================================================================== */
+  const TRACKS = [
+    { name: "Inferno Drive", bpm: 124, wave: "sawtooth", bass: 110, notes: [220, 261.6, 329.6, 392, 440, 392, 329.6, 293.7] },
+    { name: "Ember Pulse",   bpm: 116, wave: "triangle", bass: 130.8, notes: [261.6, 329.6, 392, 493.9, 523.2, 392, 329.6, 293.7] },
+    { name: "Crimson Bass",  bpm: 132, wave: "square",   bass: 98, notes: [196, 246.9, 293.7, 392, 349.2, 293.7, 246.9, 220] },
+    { name: "Solar Drift",   bpm: 104, wave: "sine",     bass: 146.8, notes: [293.7, 370, 440, 554.4, 440, 370, 329.6, 392] }
+  ];
+  let actx = null, musicInt = null, musicStep = 0;
+
+  function ensureAudio() {
+    try {
+      if (!actx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) actx = new AC();
+      }
+      if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+    } catch (e) {}
+    return actx;
+  }
+
+  function playTone(freq, dur, type = "triangle", vol = 0.1, endFreq = null) {
+    if (!save.settings.sfx) return;
+    const c = ensureAudio();
+    if (!c) return;
+    try {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      const v = Math.max(0.001, vol * (save.settings.vol ?? 0.65));
+      o.type = type;
+      o.frequency.setValueAtTime(freq, c.currentTime);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), c.currentTime + dur);
+      g.gain.setValueAtTime(v, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function restartMusic() {
+    if (musicInt) { clearInterval(musicInt); musicInt = null; }
+    if (!save.settings.music) return;
+    const tr = TRACKS[save.settings.track] || TRACKS[0];
+    const ms = (60 / tr.bpm) * 500;
+    musicInt = setInterval(() => {
+      if (!save.settings.music) return;
+      const c = ensureAudio();
+      if (!c || c.state !== "running") return;
+      try {
+        const v = Math.max(0.001, 0.045 * (save.settings.vol ?? 0.65));
+        const n = tr.notes[musicStep % tr.notes.length];
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = tr.wave; o.frequency.setValueAtTime(n, c.currentTime);
+        g.gain.setValueAtTime(v, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + 0.22);
+        o.connect(g); g.connect(c.destination);
+        o.start(); o.stop(c.currentTime + 0.24);
+        if (musicStep % 2 === 0) {
+          const b = c.createOscillator(), bg = c.createGain();
+          b.type = "sine"; b.frequency.setValueAtTime(tr.bass, c.currentTime);
+          bg.gain.setValueAtTime(v * 1.25, c.currentTime);
+          bg.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + 0.34);
+          b.connect(bg); bg.connect(c.destination);
+          b.start(); b.stop(c.currentTime + 0.36);
+        }
+        musicStep++;
+      } catch (e) {}
+    }, ms);
+  }
+
+  function sfxClick() { playTone(520, 0.05, "triangle", 0.08, 680); }
+  function sfxPop(step = 0) { playTone(380 + step * 18, 0.07, "triangle", 0.09, 640 + step * 22); }
+  function sfxMetal(val) {
+    const base = val >= 15 ? 880 : val >= 10 ? 720 : 580;
+    playTone(base, 0.14, "sine", 0.12, base * 1.5);
+    setTimeout(() => playTone(base * 1.5, 0.16, "triangle", 0.1, base * 2), 65);
+  }
+  function sfxSprint() { playTone(260, 0.26, "sawtooth", 0.09, 740); }
+  function sfxWipe() { playTone(160, 0.28, "triangle", 0.16, 58); playTone(310, 0.22, "square", 0.08, 120); }
+  function sfxTaunt(freq = 540) { playTone(freq, 0.12, "triangle", 0.11, freq * 1.35); setTimeout(() => playTone(freq * 1.25, 0.16, "sine", 0.1, freq * 0.85), 95); }
+  function sfxCar() { playTone(740, 0.16, "sawtooth", 0.08, 280); }
+  function sfxWave() { playTone(180, 0.45, "sine", 0.1, 95); }
+
+  /* =====================================================================
+     5. THREE.JS SCENE, LIGHTING, CAMERA & CURSOR RING
+  ===================================================================== */
+  const canvasWrap = document.getElementById("canvasWrap");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(CITY.sky);
+  scene.fog = new THREE.Fog(CITY.fog, 115, 290);
+
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 550);
+  camera.position.set(0, 56, 52);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  canvasWrap.appendChild(renderer.domElement);
+
+  const hemiLight = new THREE.HemisphereLight(CITY.hemiSky, CITY.hemiGnd, 0.9);
+  hemiLight.position.set(0, 140, 0);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(CITY.sun, 1.15);
+  sunLight.position.set(95, 145, 70);
+  sunLight.castShadow = true;
+  const smap = save.settings.gfx === "high" ? 2048 : 1024;
+  sunLight.shadow.mapSize.set(smap, smap);
+  const shBound = 135;
+  sunLight.shadow.camera.left = -shBound;
+  sunLight.shadow.camera.right = shBound;
+  sunLight.shadow.camera.top = shBound;
+  sunLight.shadow.camera.bottom = -shBound;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
+
+  // Glowing ground steering ring for mouse control
+  const cursorRing = new THREE.Mesh(
+    new THREE.RingGeometry(1.1, 1.65, 24),
+    new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+  );
+  cursorRing.rotation.x = -Math.PI / 2;
+  cursorRing.position.y = 0.22;
+  cursorRing.visible = false;
+  scene.add(cursorRing);
+
+  const _ray = new THREE.Raycaster();
+  const _ndc = new THREE.Vector2();
+  const _groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const _mouseWorld = new THREE.Vector3();
+  const _pos = new THREE.Vector3();
+  const _quat = new THREE.Quaternion();
+  const _eul = new THREE.Euler();
+  const _scl = new THREE.Vector3();
+  const _mat = new THREE.Matrix4();
+  const _col = new THREE.Color();
+  const _proj = new THREE.Vector3();
+
+  /* =====================================================================
+     6. PROCEDURAL TEXTURES & 10 INSTANCED SPECIES MESHES
+  ===================================================================== */
+  function makeGridTex(hexStr) {
+    const c = document.createElement("canvas");
+    c.width = 128; c.height = 128;
+    const g = c.getContext("2d");
+    g.fillStyle = hexStr; g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = "rgba(0,0,0,0.06)"; g.lineWidth = 2;
+    g.strokeRect(1, 1, 126, 126);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(22, 22);
+    return t;
+  }
+
+  function makeAsphaltTex(hexStr) {
+    const c = document.createElement("canvas");
+    c.width = 128; c.height = 128;
+    const g = c.getContext("2d");
+    g.fillStyle = hexStr; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 420; i++) {
+      g.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.07)";
+      g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(12, 12);
+    return t;
+  }
+
+  function partGeo(geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+    const m = new THREE.Matrix4().compose(
+      new THREE.Vector3(x, y, z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
+      new THREE.Vector3(1, 1, 1)
+    );
+    geo.applyMatrix4(m);
+    return geo;
+  }
+
+  function buildSpeciesGeo(id) {
+    const parts = [];
+    if (id === "human") {
+      parts.push(partGeo(new THREE.BoxGeometry(0.9, 1.3, 0.55), 0, 1.5, 0));
+      parts.push(partGeo(new THREE.SphereGeometry(0.46, 8, 8), 0, 2.55, 0));
+      parts.push(partGeo(new THREE.BoxGeometry(0.28, 0.85, 0.28), -0.24, 0.45, 0));
+      parts.push(partGeo(new THREE.BoxGeometry(0.28, 0.85, 0.28), 0.24, 0.45, 0));
+    } else if (id === "cat") {
+      parts.push(partGeo(new THREE.BoxGeometry(0.82, 0.64, 1.32), 0, 0.92, 0));
+      parts.push(partGeo(new THREE.SphereGeometry(0.44, 8, 8), 0, 1.46, 0.6));
+      parts.push(partGeo(new THREE.ConeGeometry(0.18, 0.38, 4), -0.22, 1.9, 0.6));
+      parts.push(partGeo(new THREE.ConeGeometry(0.18, 0.38, 4), 0.22, 1.9, 0.6));
+      parts.push(partGeo(new THREE.CylinderGeometry(0.1, 0.1, 0.82, 5), 0, 1.38, -0.75, -0.5));
+    } else if (id === "dog") {
+      parts.push(partGeo(new THREE.BoxGeometry(0.92, 0.74, 1.42), 0, 0.98, 0));
+      parts.push(partGeo(new THREE.BoxGeometry(0.66, 0.6, 0.7), 0, 1.52, 0.66));
+      parts.push(partGeo(new THREE.BoxGeometry(0.36, 0.28, 0.4), 0, 1.4, 1.08));
+      parts.push(partGeo(new THREE.BoxGeometry(0.16, 0.44, 0.22), -0.38, 1.52, 0.6));
+      parts.push(partGeo(new THREE.BoxGeometry(0.16, 0.44, 0.22), 0.38, 1.52, 0.6));
+      parts.push(partGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.68, 5), 0, 1.42, -0.8, -0.6));
+    } else if (id === "fox") {
+      parts.push(partGeo(new THREE.BoxGeometry(0.76, 0.62, 1.45), 0, 0.92, 0));
+      parts.push(partGeo(new THREE.ConeGeometry(0.44, 0.88, 5), 0, 1.46, 0.82, Math.PI / 2));
+      parts.push(partGeo(new THREE.ConeGeometry(0.16, 0.46, 4), -0.22, 1.92, 0.56));
+      parts.push(partGeo(new THREE.ConeGeometry(0.16, 0.46, 4), 0.22, 1.92, 0.56));
+      parts.push(partGeo(new THREE.ConeGeometry(0.3, 1.15, 6), 0, 1.12, -1.05, -1.1));
+    } else if (id === "wolf") {
+      parts.push(partGeo(new THREE.BoxGeometry(0.98, 0.82, 1.58), 0, 1.04, 0));
+      parts.push(partGeo(new THREE.BoxGeometry(0.68, 0.64, 0.86), 0, 1.62, 0.78));
+      parts.push(partGeo(new THREE.ConeGeometry(0.18, 0.44, 4), -0.25, 2.1, 0.68));
+      parts.push(partGeo(new THREE.ConeGeometry(0.18, 0.44, 4), 0.25, 2.1, 0.68));
+      parts.push(partGeo(new THREE.CylinderGeometry(0.14, 0.18, 0.95, 5), 0, 1.25, -0.95, -0.8));
+    } else if (id === "bear") {
+      parts.push(partGeo(new THREE.BoxGeometry(1.22, 1.28, 0.95), 0, 1.38, 0));
+      parts.push(partGeo(new THREE.SphereGeometry(0.56, 8, 8), 0, 2.38, 0.1));
+      parts.push(partGeo(new THREE.SphereGeometry(0.2, 6, 6), -0.4, 2.82, 0.08));
+      parts.push(partGeo(new THREE.SphereGeometry(0.2, 6, 6), 0.4, 2.82, 0.08));
+      parts.push(partGeo(new THREE.BoxGeometry(0.38, 0.78, 0.42), -0.35, 0.42, 0));
+      parts.push(partGeo(new THREE.BoxGeometry(0.38, 0.78, 0.42), 0.35, 0.42, 0));
+    } else if (id === "bot") {
+      parts.push(partGeo(new THREE.BoxGeometry(1.0, 1.2, 0.72), 0, 1.5, 0));
+      parts.push(partGeo(new THREE.BoxGeometry(0.84, 0.74, 0.74), 0, 2.55, 0));
+      parts.push(partGeo(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 5), 0, 3.12, 0));
+      parts.push(partGeo(new THREE.BoxGeometry(0.26, 0.85, 0.32), -0.28, 0.46, 0));
+      parts.push(partGeo(new THREE.BoxGeometry(0.26, 0.85, 0.32), 0.28, 0.46, 0));
+    } else if (id === "drone") {
+      parts.push(partGeo(new THREE.CylinderGeometry(0.86, 0.55, 0.52, 8), 0, 1.55, 0));
+      parts.push(partGeo(new THREE.SphereGeometry(0.48, 8, 8), 0, 1.95, 0));
+      parts.push(partGeo(new THREE.BoxGeometry(1.45, 0.12, 0.22), 0, 1.65, 0));
+    } else if (id === "star") {
+      parts.push(partGeo(new THREE.OctahedronGeometry(0.85, 0), 0, 1.7, 0));
+      parts.push(partGeo(new THREE.ConeGeometry(0.36, 0.85, 4), 0, 2.55, 0));
+      parts.push(partGeo(new THREE.ConeGeometry(0.36, 0.85, 4), 0, 0.85, 0, Math.PI));
+    } else {
+      parts.push(partGeo(new THREE.IcosahedronGeometry(0.76, 0), 0, 1.75, 0));
+      parts.push(partGeo(new THREE.TorusGeometry(0.95, 0.12, 6, 14), 0, 1.75, 0, Math.PI / 3));
+    }
+    return mergeBufferGeometries(parts);
+  }
+
+  const MAX_UNITS = 1400;
+  const unitMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.52, metalness: 0.1 });
+  const speciesMeshes = {};
+  const speciesCounts = {};
+  for (const sp of SPECIES) {
+    const im = new THREE.InstancedMesh(buildSpeciesGeo(sp.id), unitMat, MAX_UNITS);
+    im.castShadow = true;
+    im.frustumCulled = false;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    // Pre-allocate instanceColor on every InstancedMesh sharing unitMat so r128 never binds a null attribute
+    im.setColorAt(0, _col.setHex(0xffffff));
+    im.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    im.count = 0;
+    im.visible = false;
+    scene.add(im);
+    speciesMeshes[sp.id] = im;
+    speciesCounts[sp.id] = 0;
+  }
+
+  const shadowGeo = new THREE.CircleGeometry(0.82, 10);
+  shadowGeo.rotateX(-Math.PI / 2);
+  const shadowMesh = new THREE.InstancedMesh(
+    shadowGeo,
+    new THREE.MeshBasicMaterial({ color: 0x0b0506, transparent: true, opacity: 0.28, depthWrite: false }),
+    MAX_UNITS
+  );
+  shadowMesh.frustumCulled = false;
+  shadowMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  shadowMesh.count = 0;
+  shadowMesh.visible = false;
+  scene.add(shadowMesh);
+
+  /* =====================================================================
+     7. METAL PICKUPS, BURST PARTICLES & SPATIAL HASH GRID
+  ===================================================================== */
+  const metalGeo = new THREE.OctahedronGeometry(1.15, 0);
+  const metalMats = {
+    15: new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.82, roughness: 0.22, emissive: 0xf59e0b, emissiveIntensity: 0.22 }),
+    10: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.82, roughness: 0.22, emissive: 0x94a3b8, emissiveIntensity: 0.18 }),
+    5:  new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.78, roughness: 0.28, emissive: 0xb45309, emissiveIntensity: 0.16 })
+  };
+  const metalMeshes = [];
+
+  const burstGroup = new THREE.Group();
+  scene.add(burstGroup);
+  const burstGeo = new THREE.SphereGeometry(0.35, 6, 6);
+  const bursts = [];
+  function spawnBurst(x, z, colHex, count = 4) {
+    for (let i = 0; i < count; i++) {
+      if (bursts.length > 140) break;
+      const m = new THREE.Mesh(burstGeo, new THREE.MeshBasicMaterial({ color: colHex }));
+      m.position.set(x, 1.35, z);
+      burstGroup.add(m);
+      bursts.push({
+        m, life: 0.42,
+        vx: (Math.random() - 0.5) * 14,
+        vy: 4 + Math.random() * 6,
+        vz: (Math.random() - 0.5) * 14
+      });
+    }
+  }
+
+  const CELL = 6;
+  const grid = new Map();
+  function gridKey(x, z) {
+    return ((Math.floor(x / CELL) + 100) << 9) | (Math.floor(z / CELL) + 100);
+  }
+
+  /* =====================================================================
+     8. SINGLE FLAGSHIP CITY BUILDER (Interlocking Coast + City + 4-Lane Highway)
+  ===================================================================== */
+  let cityGroup = new THREE.Group();
+  scene.add(cityGroup);
+
+  let buildings = [];
+  let propCircles = [];
+  let fixedPits = [];
+  let dynamicManholes = [];
+  let sportsZones = [];
+  let vehicles = [];
+  let trafficLights = [];
+  let waveMesh = null;
+  let coastBox = { x0: 44, z0: 44, x1: MAP_HALF, z1: MAP_HALF };
+  let pierTip = { x: 96, z: 96 };
+
+  function buildCity() {
+    const city = CITY;
+    buildings = []; propCircles = []; fixedPits = []; dynamicManholes = [];
+    sportsZones = []; vehicles = []; trafficLights = [];
+
+    scene.background.setHex(city.sky);
+    scene.fog.color.setHex(city.fog);
+    sunLight.color.setHex(city.sun);
+    hemiLight.color.setHex(city.hemiSky);
+    hemiLight.groundColor.setHex(city.hemiGnd);
+
+    const gndMat = new THREE.MeshStandardMaterial({ map: makeGridTex("#" + city.ground.toString(16).padStart(6, "0")), roughness: 0.88 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 80, MAP_HALF * 2 + 80), gndMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    cityGroup.add(ground);
+
+    const roadTex = makeAsphaltTex("#" + city.road.toString(16).padStart(6, "0"));
+    const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.82 });
+    const whiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+
+    // 3-sided 4-lane Highway perimeter (North, West, East)
+    const hw = 16;
+    [
+      { x: 0, z: -MAP_HALF + hw / 2, w: MAP_HALF * 2, d: hw }, // North
+      { x: -MAP_HALF + hw / 2, z: 0, w: hw, d: MAP_HALF * 2 }, // West
+      { x: MAP_HALF - hw / 2, z: -20, w: hw, d: MAP_HALF * 2 - 40 } // East (above coast)
+    ].forEach(r => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.d), roadMat);
+      m.rotation.x = -Math.PI / 2; m.position.set(r.x, 0.03, r.z); m.receiveShadow = true;
+      cityGroup.add(m);
+    });
+
+    // Crosswalks + flashing traffic light posts
+    [
+      { x: 0, z: -MAP_HALF + 8 }, { x: -MAP_HALF + 8, z: 0 }, { x: MAP_HALF - 8, z: -20 }
+    ].forEach((cw, idx) => {
+      for (let s = -6; s <= 6; s += 2.2) {
+        const st = new THREE.Mesh(new THREE.PlaneGeometry(idx === 0 ? 1.1 : 5, idx === 0 ? 5 : 1.1), whiteMat);
+        st.rotation.x = -Math.PI / 2;
+        st.position.set(cw.x + (idx === 0 ? s : 0), 0.05, cw.z + (idx === 0 ? 0 : s));
+        cityGroup.add(st);
+      }
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 6.2, 6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      post.position.set(cw.x + 9, 3.1, cw.z + 9);
+      cityGroup.add(post);
+      const bulbMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 8), bulbMat);
+      bulb.position.set(cw.x + 9, 6.4, cw.z + 9);
+      cityGroup.add(bulb);
+      trafficLights.push({ bulbMat, timer: idx * 3, green: true, axis: idx === 0 ? "x" : "z", pos: idx === 0 ? cw.x : cw.z });
+    });
+
+    // South-East Coast + Sand + Water + Dead-End Pier
+    const sandMesh = new THREE.Mesh(new THREE.PlaneGeometry(66, 66), new THREE.MeshStandardMaterial({ color: city.sand, roughness: 0.92 }));
+    sandMesh.rotation.x = -Math.PI / 2; sandMesh.position.set(77, 0.04, 77); sandMesh.receiveShadow = true;
+    cityGroup.add(sandMesh);
+
+    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(42, 42), new THREE.MeshStandardMaterial({ color: city.water, roughness: 0.25, metalness: 0.15 }));
+    waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.set(89, 0.08, 89);
+    cityGroup.add(waterMesh);
+
+    // Animated High-Tide Wave
+    waveMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(58, 1.4, 6),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, emissive: 0x0284c7, emissiveIntensity: 0.25 })
+    );
+    waveMesh.rotation.y = -Math.PI / 4;
+    waveMesh.position.set(96, 0.6, 96);
+    waveMesh.visible = false;
+    cityGroup.add(waveMesh);
+
+    // Dead-End Wooden Pier jutting into water
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(7, 0.6, 26), new THREE.MeshStandardMaterial({ color: city.pier, roughness: 0.8 }));
+    pier.rotation.y = Math.PI / 4;
+    pier.position.set(82, 0.35, 82);
+    pier.castShadow = true; pier.receiveShadow = true;
+    cityGroup.add(pier);
+    pierTip = { x: 90, z: 90 };
+
+    // Sports Grounds
+    const turfMat = new THREE.MeshStandardMaterial({ color: city.turf, roughness: 0.85 });
+    const fbPos = { x: -38, z: -42 };
+    const fb = new THREE.Mesh(new THREE.PlaneGeometry(28, 18), turfMat);
+    fb.rotation.x = -Math.PI / 2; fb.position.set(fbPos.x, 0.05, fbPos.z); fb.receiveShadow = true;
+    cityGroup.add(fb);
+    const fbLine = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 18), whiteMat);
+    fbLine.rotation.x = -Math.PI / 2; fbLine.position.set(fbPos.x, 0.06, fbPos.z); cityGroup.add(fbLine);
+    sportsZones.push({ name: "football", x: fbPos.x, z: fbPos.z, hw: 14, hd: 9 });
+
+    const crPos = { x: 38, z: -42 };
+    const cr = new THREE.Mesh(new THREE.CircleGeometry(14, 24), turfMat);
+    cr.rotation.x = -Math.PI / 2; cr.position.set(crPos.x, 0.05, crPos.z); cr.receiveShadow = true;
+    cityGroup.add(cr);
+    const pitch = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 8), new THREE.MeshStandardMaterial({ color: 0xd6b47c }));
+    pitch.rotation.x = -Math.PI / 2; pitch.position.set(crPos.x, 0.06, crPos.z); cityGroup.add(pitch);
+    sportsZones.push({ name: "cricket", x: crPos.x, z: crPos.z, hw: 14, hd: 14 });
+
+    const bbPos = { x: -38, z: 42 };
+    const bb = new THREE.Mesh(new THREE.PlaneGeometry(22, 14), new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.78 }));
+    bb.rotation.x = -Math.PI / 2; bb.position.set(bbPos.x, 0.05, bbPos.z); bb.receiveShadow = true;
+    cityGroup.add(bb);
+    sportsZones.push({ name: "basketball", x: bbPos.x, z: bbPos.z, hw: 11, hd: 7 });
+
+    // Residential Buildings & Mall
+    const slots = [
+      { x: -68, z: -68, w: 18, d: 14, h: 16 },
+      { x: 0,   z: -68, w: 20, d: 14, h: 18 },
+      { x: 68,  z: -68, w: 16, d: 16, h: 20 },
+      { x: -68, z: 0,   w: 16, d: 16, h: 14 },
+      { x: 68,  z: 0,   w: 14, d: 16, h: 16 },
+      { x: -68, z: 68,  w: 18, d: 14, h: 12 },
+      { x: 0,   z: 68,  w: 22, d: 14, h: 10 }
+    ];
+    slots.forEach((s, i) => {
+      const col = city.bldgPalette[i % city.bldgPalette.length];
+      const h = s.h + ((i * 5) % 8);
+      const bMesh = new THREE.Mesh(new THREE.BoxGeometry(s.w, h, s.d), new THREE.MeshStandardMaterial({ color: col, roughness: 0.72 }));
+      bMesh.position.set(s.x, h / 2, s.z);
+      bMesh.castShadow = true; bMesh.receiveShadow = true;
+      cityGroup.add(bMesh);
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(s.w + 0.6, 1.0, s.d + 0.6), new THREE.MeshStandardMaterial({ color: city.roof, roughness: 0.65 }));
+      roof.position.set(s.x, h + 0.5, s.z);
+      cityGroup.add(roof);
+      buildings.push({ x: s.x, z: s.z, w: s.w, d: s.d });
+    });
+
+    // Trees / Props acting as tactical split obstructions
+    [[-16, -16], [16, -16], [-16, 16], [16, 16], [34, 24], [-22, -62], [22, 62], [-56, 26]].forEach(([tx, tz]) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 2.6, 6), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      trunk.position.set(tx, 1.3, tz); cityGroup.add(trunk);
+      const top = new THREE.Mesh(new THREE.ConeGeometry(2.6, 5.8, 6), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }));
+      top.position.set(tx, 4.9, tz); top.castShadow = true; cityGroup.add(top);
+      propCircles.push({ x: tx, z: tz, r: 1.5 });
+    });
+
+    // Fixed Fatal Pits (yellow/black warning rim)
+    [[-12, -32, 3.6], [12, 32, 3.6], [34, 0, 3.6]].forEach(([px, pz, pr]) => {
+      fixedPits.push({ x: px, z: pz, r: pr });
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(pr, 20), new THREE.MeshBasicMaterial({ color: 0x050203 }));
+      hole.rotation.x = -Math.PI / 2; hole.position.set(px, 0.06, pz); cityGroup.add(hole);
+      const rim = new THREE.Mesh(new THREE.RingGeometry(pr, pr + 0.7, 20), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      rim.rotation.x = -Math.PI / 2; rim.position.set(px, 0.07, pz); cityGroup.add(rim);
+    });
+
+    // Perimeter Moving Vehicles (3-sided 4-lane highway)
+    const vSpecs = [
+      { axis: "x", lane: -MAP_HALF + 5, pos: -70, dir: 1, spd: 22, bus: false, col: 0xef4444 },
+      { axis: "x", lane: -MAP_HALF + 11, pos: 60, dir: -1, spd: 19, bus: true, col: 0xf59e0b },
+      { axis: "z", lane: -MAP_HALF + 5, pos: 40, dir: -1, spd: 21, bus: false, col: 0x3b82f6 },
+      { axis: "z", lane: -MAP_HALF + 11, pos: -40, dir: 1, spd: 18, bus: true, col: 0x10b981 },
+      { axis: "z", lane: MAP_HALF - 5, pos: -80, dir: 1, spd: 23, bus: false, col: 0xec4899 }
+    ];
+    vSpecs.forEach(s => {
+      const g = new THREE.Group();
+      const len = s.bus ? 9.5 : 5.6, wid = s.bus ? 3.5 : 2.9, hgt = s.bus ? 3.3 : 2.1;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(wid, hgt * 0.7, len), new THREE.MeshStandardMaterial({ color: s.col, roughness: 0.45 }));
+      body.position.y = hgt * 0.48; body.castShadow = true; g.add(body);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(wid * 0.88, hgt * 0.44, len * 0.62), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.25 }));
+      cab.position.set(0, hgt * 0.9, s.bus ? 0 : -0.35); g.add(cab);
+      g.rotation.y = s.axis === "x" ? (s.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (s.dir > 0 ? 0 : Math.PI);
+      cityGroup.add(g);
+      vehicles.push({ ...s, mesh: g, hw: s.axis === "x" ? len / 2 : wid / 2, hd: s.axis === "x" ? wid / 2 : len / 2, burstKills: 0, burstCd: 0 });
+    });
+  }
+
+  /* =====================================================================
+     9. GAME STATE, POOLS, SPATIAL HASH & MATCH LOOP
+  ===================================================================== */
+  let state = "home"; // home | play | pause | revive | end
+  let matchDur = 180, matchTime = 180;
+  let teamCount = 15, difficulty = "Medium";
+  let teams = [], units = [], metals = [];
+  let waveTimer = 45, waveActive = 0, manholeTimer = 14, pierTimer = 2, autoSaveAcc = 0;
+  let hitStop = 0, shakeAmt = 0;
+  let playerStats = { peak: 0, wipes: 0, converts: 0, carHits: 0, pitLosses: 0, tideLosses: 0, revived: false, pwrUsed: 0, speciesTaunts: new Set(), sportsVisited: new Set(), sidesCrossed: new Set(), first10: 0, piercing: false, win20: false, droppedTo1: false, lastPlaceHalf: false };
+  let keys = {};
+  let mouseSteer = { sx: window.innerWidth / 2, sy: window.innerHeight / 2, x: 0, z: -1, active: false, down: false };
+  let lastNow = performance.now();
+
+  // DOM Pools for labels & edge arrows
+  const labelsLayer = document.getElementById("labelsLayer");
+  const teamLabelPool = [];
+  const edgeArrowPool = [];
+  const metalLabelPool = [];
+  for (let i = 0; i < 40; i++) {
+    const d = document.createElement("div");
+    d.className = "team-pill hidden";
+    d.innerHTML = `<div class="team-pill-name"></div><div class="team-pill-count">0</div>`;
+    labelsLayer.appendChild(d);
+    teamLabelPool.push(d);
+
+    const a = document.createElement("div");
+    a.className = "edge-arrow hidden";
+    a.innerHTML = `<div class="edge-arrow-shape"></div><span class="edge-arrow-num"></span>`;
+    labelsLayer.appendChild(a);
+    edgeArrowPool.push(a);
+  }
+  for (let i = 0; i < 16; i++) {
+    const ml = document.createElement("div");
+    ml.className = "metal-pill hidden";
+    labelsLayer.appendChild(ml);
+    metalLabelPool.push(ml);
+  }
+
+  function toast(msg) {
+    const w = document.getElementById("toastWrap");
+    const el = document.createElement("div");
+    el.className = "toast"; el.textContent = msg;
+    w.appendChild(el);
+    setTimeout(() => el.remove(), 2200);
+  }
+
+  function isBlocked(x, z, pad = 1.4) {
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      if (Math.abs(x - b.x) < b.w / 2 + pad && Math.abs(z - b.z) < b.d / 2 + pad) return true;
+    }
+    for (let i = 0; i < propCircles.length; i++) {
+      const p = propCircles[i];
+      if ((x - p.x) ** 2 + (z - p.z) ** 2 < (p.r + pad) ** 2) return true;
+    }
+    return false;
+  }
+
+  function resolveObs(u) {
+    const pad = 0.9;
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      const hw = b.w / 2 + pad, hd = b.d / 2 + pad;
+      const dx = u.x - b.x, dz = u.z - b.z;
+      if (Math.abs(dx) < hw && Math.abs(dz) < hd) {
+        const ox = hw - Math.abs(dx), oz = hd - Math.abs(dz);
+        if (ox < oz) u.x += dx >= 0 ? ox : -ox;
+        else u.z += dz >= 0 ? oz : -oz;
+      }
+    }
+    for (let i = 0; i < propCircles.length; i++) {
+      const p = propCircles[i];
+      const dx = u.x - p.x, dz = u.z - p.z;
+      const minR = p.r + pad;
+      const dSq = dx * dx + dz * dz;
+      if (dSq > 0.001 && dSq < minR * minR) {
+        const d = Math.sqrt(dSq);
+        u.x = p.x + (dx / d) * minR;
+        u.z = p.z + (dz / d) * minR;
+      }
+    }
+    const lim = MAP_HALF - 2.5;
+    if (u.x < -lim) u.x = -lim; if (u.x > lim) u.x = lim;
+    if (u.z < -lim) u.z = -lim; if (u.z > lim) u.z = lim;
+  }
+
+  function groundSpeedMult(x, z) {
+    if (x > 44 && z > 44) return 0.85; // Beach / Pier
+    if (z < -MAP_HALF + 16 || x < -MAP_HALF + 16 || (x > MAP_HALF - 16 && z < MAP_HALF - 40)) return 1.12; // Highway
+    for (let i = 0; i < sportsZones.length; i++) {
+      const s = sportsZones[i];
+      if (Math.abs(x - s.x) < s.hw && Math.abs(z - s.z) < s.hd) return 0.92;
+    }
+    return 1.0;
+  }
+
+  function safeSpot() {
+    for (let i = 0; i < 40; i++) {
+      const x = (Math.random() - 0.5) * (MAP_HALF * 1.65);
+      const z = (Math.random() - 0.5) * (MAP_HALF * 1.65);
+      if (x > 66 && z > 66) continue;
+      if (!isBlocked(x, z, 2.8)) return { x, z };
+    }
+    return { x: 0, z: 0 };
+  }
+
+  function spawnUnit(x, z, teamId, speciesId, colorHex, isAnchor = false) {
+    if (units.length >= MAX_UNITS) return null;
+    const u = {
+      x, z, vx: 0, vz: 0,
+      teamId, species: speciesId, color: colorHex,
+      isAnchor, phase: Math.random() * 6.28, bounce: 1.35, leap: 0, dead: false
+    };
+    units.push(u);
+    return u;
+  }
+
+  function spawnMetal(x, z, val) {
+    const m = new THREE.Mesh(metalGeo, metalMats[val]);
+    m.position.set(x, 1.3, z); m.castShadow = true;
+    scene.add(m);
+    metalMeshes.push(m);
+    metals.push({ x, z, val, mesh: m, taken: false, isPier: (x > 80 && z > 80) });
+  }
+
+  function clearMetals() {
+    for (const m of metalMeshes) scene.remove(m);
+    metalMeshes.length = 0;
+    metals = [];
+  }
+
+  function initMatch(isBgDemo = false) {
+    units = []; teams = []; clearMetals();
+    dynamicManholes.forEach(m => { scene.remove(m.mesh); scene.remove(m.ring); });
+    dynamicManholes = [];
+    waveTimer = 45; waveActive = 0; manholeTimer = 14; pierTimer = 2;
+
+    if (!isBgDemo) {
+      matchDur = Math.max(20, Math.min(720, (Number(document.getElementById("setupMin").value) || 0) * 60 + (Number(document.getElementById("setupSec").value) || 0)));
+      matchTime = matchDur;
+      teamCount = Number(document.getElementById("setupTeamCount").value) || 15;
+    } else {
+      matchDur = 180; matchTime = 180; teamCount = 12;
+    }
+
+    playerStats = { peak: 1, wipes: 0, converts: 0, carHits: 0, pitLosses: 0, tideLosses: 0, revived: false, pwrUsed: 0, speciesTaunts: new Set(), sportsVisited: new Set(), sidesCrossed: new Set(), first10: 0, metalG: false, metalS: false, metalC: false, pierGolds: 0, droppedTo1: false, lastHalf: false };
+
+    const pCol = COLORS.find(c => c.id === save.color) || COLORS[0];
+    const unusedCols = COLORS.filter(c => c.id !== pCol.id).sort(() => Math.random() - 0.5);
+    const names = [...FUNKY_NAMES].sort(() => Math.random() - 0.5);
+
+    for (let i = 0; i < teamCount; i++) {
+      const isMe = (i === 0 && !isBgDemo);
+      const colObj = isMe ? pCol : unusedCols[i % unusedCols.length];
+      const colHex = colObj ? colObj.hex : "#ef4444";
+      const spId = isMe ? save.species : SPECIES[Math.floor(Math.random() * SPECIES.length)].id;
+      const pos = isMe ? { x: 0, z: 0 } : safeSpot();
+      const t = {
+        id: i, name: isMe ? (save.teamName || "PseudoIntels233") : names[i % names.length],
+        colorHex: colHex, colorNum: parseInt(colHex.slice(1), 16),
+        species: spId, isPlayer: isMe, alive: true, count: 1,
+        cx: pos.x, cz: pos.z, dirX: Math.cos(i), dirZ: Math.sin(i),
+        anchor: null, aiTimer: 0,
+        qUses: 2, eUses: 2, sprintT: 0, invuln: 0
+      };
+      // Fair 0-Start: 1 lead anchor runner, 0 followers
+      t.anchor = spawnUnit(pos.x, pos.z, i, spId, t.colorNum, true);
+      teams.push(t);
+    }
+
+    // Roaming neutral white pedestrians
+    for (let n = 0; n < 130; n++) {
+      const sp = safeSpot();
+      spawnUnit(sp.x, sp.z, -1, "human", 0xf8fafc, false);
+    }
+    // Initial metal recruits
+    spawnMetal(pierTip.x, pierTip.z, 15);
+    for (let i = 0; i < 4; i++) { const p = safeSpot(); spawnMetal(p.x, p.z, i % 2 === 0 ? 10 : 5); }
+
+    if (!isBgDemo) {
+      state = "play";
+      hideAllOverlays();
+      document.getElementById("hud").classList.remove("hidden");
+      toast("GO! Move mouse or WASD to lead your mob!");
+      save.stats.matches++;
+      if (!save.stats.speciesPlayed.includes(save.species)) save.stats.speciesPlayed.push(save.species);
+      persist(true);
+    }
+  }
+
+  function triggerPower(team, type) {
+    if (!team || !team.alive || !team.anchor) return false;
+    if (team.count < 30) { if (team.isPlayer) toast("Need 30+ members to unlock!"); return false; }
+    if (type === "q") {
+      if (team.qUses <= 0) return false;
+      team.qUses--;
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * Math.PI * 2;
+        spawnUnit(team.anchor.x + Math.cos(a) * 2.5, team.anchor.z + Math.sin(a) * 2.5, team.id, team.species, team.colorNum, false);
+      }
+      spawnBurst(team.anchor.x, team.anchor.z, team.colorNum, 10);
+      if (team.isPlayer) { playerStats.pwrUsed++; sfxMetal(15); toast("🔥 +20 Recruits!"); }
+      return true;
+    } else if (type === "e") {
+      if (team.eUses <= 0) return false;
+      team.eUses--;
+      team.sprintT = 5.0;
+      if (team.isPlayer) {
+        playerStats.pwrUsed++;
+        save.stats.sprints = (save.stats.sprints || 0) + 1;
+        sfxSprint(); toast("⚡ Group Sprint (5s)!");
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function stepSimulation(dt) {
+    if (hitStop > 0) { hitStop -= dt; return; }
+    if (shakeAmt > 0) shakeAmt = Math.max(0, shakeAmt - dt * 3.5);
+
+    // Auto-save every 2 seconds
+    autoSaveAcc += dt;
+    if (autoSaveAcc >= 2.0) {
+      autoSaveAcc = 0;
+      persist(state === "play");
+    }
+
+    if (state === "play") {
+      matchTime -= dt;
+      if (matchTime <= 0) { matchTime = 0; finishMatch(); return; }
+    }
+
+    // Traffic lights cycling
+    for (const tl of trafficLights) {
+      tl.timer -= dt;
+      if (tl.timer <= 0) {
+        tl.green = !tl.green;
+        tl.timer = tl.green ? 6.5 : 4.0;
+        tl.bulbMat.color.setHex(tl.green ? 0x22c55e : 0xef4444);
+      }
+    }
+
+    // Move vehicles (slow/stop on red crosswalk lights)
+    for (const v of vehicles) {
+      if (v.burstCd > 0) v.burstCd -= dt;
+      if (v.burstCd <= 0) v.burstKills = 0;
+      let move = true;
+      for (const tl of trafficLights) {
+        if (tl.axis === v.axis && !tl.green) {
+          const dist = Math.abs(v.pos - tl.pos);
+          if (dist < 14 && dist > 6) move = false;
+        }
+      }
+      if (move) {
+        v.pos += v.dir * v.spd * dt;
+        if (v.pos > MAP_HALF + 20) v.pos = -MAP_HALF - 20;
+        if (v.pos < -MAP_HALF - 20) v.pos = MAP_HALF + 20;
+      }
+      v.mesh.position.set(v.axis === "x" ? v.pos : v.lane, 0, v.axis === "x" ? v.lane : v.pos);
+    }
+
+    // High-Tide Wave every ~45s
+    waveTimer -= dt;
+    if (waveTimer <= 0 && waveActive <= 0) {
+      waveActive = 4.2; waveTimer = 45;
+      if (state === "play") { sfxWave(); document.getElementById("waveBanner").classList.remove("hidden"); }
+    }
+    if (waveActive > 0) {
+      waveActive -= dt;
+      if (waveMesh) {
+        waveMesh.visible = true;
+        const p = 1 - Math.abs((waveActive / 4.2) * 2 - 1);
+        const wpos = 96 - p * 34;
+        waveMesh.position.set(wpos, 0.7, wpos);
+      }
+      if (waveActive <= 0) {
+        if (waveMesh) waveMesh.visible = false;
+        document.getElementById("waveBanner").classList.add("hidden");
+        if (state === "play" && teams[0] && teams[0].alive && playerStats.tideLosses === 0) {
+          addChProg("e08", 1); addChProg("h03", 1);
+        }
+      }
+    }
+
+    // Dynamic street-corner Manholes (3s warning ring)
+    manholeTimer -= dt;
+    if (manholeTimer <= 0 && dynamicManholes.length < 3) {
+      manholeTimer = 16;
+      const sp = safeSpot();
+      const ring = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.6, 20), new THREE.MeshBasicMaterial({ color: 0xff6b35, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(sp.x, 0.08, sp.z);
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(2.8, 20), new THREE.MeshBasicMaterial({ color: 0x040203 }));
+      hole.rotation.x = -Math.PI / 2; hole.position.set(sp.x, 0.07, sp.z); hole.visible = false;
+      scene.add(ring); scene.add(hole);
+      dynamicManholes.push({ x: sp.x, z: sp.z, r: 2.8, warn: 3.0, life: 14, ring, mesh: hole });
+    }
+    for (let i = dynamicManholes.length - 1; i >= 0; i--) {
+      const mh = dynamicManholes[i];
+      if (mh.warn > 0) {
+        mh.warn -= dt;
+        const sc = 0.85 + Math.sin(performance.now() * 0.015) * 0.2;
+        mh.ring.scale.set(sc, sc, 1);
+        if (mh.warn <= 0) { mh.mesh.visible = true; mh.ring.material.color.setHex(0xfbbf24); }
+      } else {
+        mh.life -= dt;
+        if (mh.life <= 0) { scene.remove(mh.ring); scene.remove(mh.mesh); dynamicManholes.splice(i, 1); }
+      }
+    }
+
+    // Respawn Pier Gold & ambient neutrals periodically
+    pierTimer -= dt;
+    if (pierTimer <= 0) {
+      pierTimer = 18;
+      if (!metals.some(m => !m.taken && m.isPier)) spawnMetal(pierTip.x, pierTip.z, 15);
+      if (metals.filter(m => !m.taken).length < 6) {
+        const sp = safeSpot(); spawnMetal(sp.x, sp.z, Math.random() < 0.25 ? 15 : (Math.random() < 0.6 ? 10 : 5));
+      }
+      const neutralCount = units.filter(u => !u.dead && u.teamId === -1).length;
+      if (neutralCount < 90) {
+        for (let k = 0; k < 18; k++) { const sp = safeSpot(); spawnUnit(sp.x, sp.z, -1, "human", 0xf8fafc, false); }
+      }
+    }
+
+    // Reset team stats
+    for (const t of teams) {
+      t.count = 0; t.sx = 0; t.sz = 0;
+      if (t.sprintT > 0) t.sprintT = Math.max(0, t.sprintT - dt);
+      if (t.invuln > 0) t.invuln = Math.max(0, t.invuln - dt);
+    }
+
+    // Count & find anchors
+    for (const u of units) {
+      if (u.dead || u.teamId < 0) continue;
+      const t = teams[u.teamId];
+      t.count++; t.sx += u.x; t.sz += u.z;
+      if (!t.anchor || t.anchor.dead || t.anchor.teamId !== t.id) { t.anchor = u; u.isAnchor = true; }
+    }
+    for (const t of teams) {
+      if (t.count > 0) { t.cx = t.sx / t.count; t.cz = t.sz / t.count; }
+      else if (t.alive) {
+        t.alive = false; t.anchor = null;
+        if (t.isPlayer && state === "play") handlePlayerDeath();
+      }
+    }
+
+    // Track player stats
+    const me = teams[0];
+    if (state === "play" && me && me.alive) {
+      if (me.count > playerStats.peak) playerStats.peak = me.count;
+      if (me.count === 1 && playerStats.peak >= 5) playerStats.droppedTo1 = true;
+      if (me.count > save.bestPeople) save.bestPeople = me.count;
+      if (me.cx < -MAP_HALF + 18) playerStats.sidesCrossed.add("W");
+      if (me.cx > MAP_HALF - 18) playerStats.sidesCrossed.add("E");
+      if (me.cz < -MAP_HALF + 18) playerStats.sidesCrossed.add("N");
+      for (const s of sportsZones) {
+        if (Math.abs(me.cx - s.x) < s.hw && Math.abs(me.cz - s.z) < s.hd) playerStats.sportsVisited.add(s.name);
+      }
+    }
+
+    // Player steering (Continuous Mouse Raycast + Smooth Turning + Keyboard override)
+    if (state === "play" && me && me.alive && me.anchor) {
+      let tx = 0, tz = 0, hasTarget = false;
+      if (keys["w"] || keys["arrowup"]) tz -= 1;
+      if (keys["s"] || keys["arrowdown"]) tz += 1;
+      if (keys["a"] || keys["arrowleft"]) tx -= 1;
+      if (keys["d"] || keys["arrowright"]) tx += 1;
+
+      if (tx !== 0 || tz !== 0) {
+        const l = Math.hypot(tx, tz);
+        tx /= l; tz /= l;
+        hasTarget = true;
+      } else if (mouseSteer.active) {
+        // Re-project screen cursor every frame so steering stays fluid as the camera moves
+        updateMouseWorld(mouseSteer.sx, mouseSteer.sy);
+        const dx = mouseSteer.x - me.anchor.x;
+        const dz = mouseSteer.z - me.anchor.z;
+        const l = Math.hypot(dx, dz);
+        if (l > 0.8) {
+          tx = dx / l; tz = dz / l;
+          hasTarget = true;
+        }
+      }
+      if (hasTarget) {
+        const turn = 1 - Math.exp(-15 * dt);
+        me.dirX += (tx - me.dirX) * turn;
+        me.dirZ += (tz - me.dirZ) * turn;
+        const nl = Math.hypot(me.dirX, me.dirZ) || 1;
+        me.dirX /= nl; me.dirZ /= nl;
+      }
+    }
+
+    // AI Steering (fair, no stat cheats)
+    const react = difficulty === "Hard" ? 0.14 : difficulty === "Medium" ? 0.22 : difficulty === "Easy" ? 0.34 : 0.48;
+    for (let i = (state === "play" ? 1 : 0); i < teams.length; i++) {
+      const t = teams[i];
+      if (!t.alive || !t.anchor) continue;
+      t.aiTimer -= dt;
+      if (t.aiTimer <= 0) {
+        t.aiTimer = react;
+        let fx = 0, fz = 0;
+        // Hunt smaller / flee bigger
+        for (const o of teams) {
+          if (o.id === t.id || !o.alive) continue;
+          const dx = o.cx - t.cx, dz = o.cz - t.cz;
+          const d = Math.hypot(dx, dz) + 0.01;
+          if (d > 48) continue;
+          if (o.count > t.count * 1.1) { fx -= (dx / d) * 2.5; fz -= (dz / d) * 2.5; }
+          else if (t.count > o.count * 1.2) { fx += (dx / d) * 1.4; fz += (dz / d) * 1.4; }
+        }
+        // Seek nearby metal
+        for (const m of metals) {
+          if (m.taken) continue;
+          const dx = m.x - t.cx, dz = m.z - t.cz;
+          const d = Math.hypot(dx, dz) + 0.01;
+          if (d < 36) { fx += (dx / d) * 1.8; fz += (dz / d) * 1.8; }
+        }
+        // Dodge pits & manholes
+        for (const p of fixedPits) {
+          const dx = t.cx - p.x, dz = t.cz - p.z;
+          const d = Math.hypot(dx, dz) + 0.01;
+          if (d < p.r + 9) { fx += (dx / d) * 3.5; fz += (dz / d) * 3.5; }
+        }
+        // Use AI powerups fairly
+        if (t.count >= 30 && t.qUses > 0 && Math.random() < 0.05) triggerPower(t, "q");
+        if (t.count >= 30 && t.eUses > 0 && Math.random() < 0.03) triggerPower(t, "e");
+        // Keep inside map
+        if (t.cx > MAP_HALF - 18) fx -= 2; if (t.cx < -MAP_HALF + 18) fx += 2;
+        if (t.cz > MAP_HALF - 18) fz -= 2; if (t.cz < -MAP_HALF + 18) fz += 2;
+        const l = Math.hypot(fx, fz);
+        if (l > 0.05) { t.targetDirX = fx / l; t.targetDirZ = fz / l; }
+      }
+      if (t.targetDirX !== undefined) {
+        const aiTurn = 1 - Math.exp(-8 * dt);
+        t.dirX += (t.targetDirX - t.dirX) * aiTurn;
+        t.dirZ += (t.targetDirZ - t.dirZ) * aiTurn;
+        const nl = Math.hypot(t.dirX, t.dirZ) || 1;
+        t.dirX /= nl; t.dirZ /= nl;
+      }
+    }
+
+    // Move units + hazards + animations (quicker, buttery-smooth velocity damping)
+    grid.clear();
+    const velSmooth = 1 - Math.exp(-12 * dt);
+    for (let i = 0; i < units.length; i++) {
+      const u = units[i];
+      if (u.dead) continue;
+      u.phase += dt * 13.5;
+      if (u.bounce > 1.0) u.bounce = Math.max(1.0, u.bounce - dt * 2.6);
+      if (u.leap > 0) u.leap = Math.max(0, u.leap - dt * 3);
+
+      const sm = groundSpeedMult(u.x, u.z);
+      if (u.teamId === -1) {
+        if (Math.random() < 0.015) { u.vx = (Math.random() - 0.5) * 4.5; u.vz = (Math.random() - 0.5) * 4.5; }
+        u.x += u.vx * dt; u.z += u.vz * dt;
+      } else {
+        const t = teams[u.teamId];
+        const spd = (t.sprintT > 0 ? 26.5 : 16.8) * sm;
+        if (u.isAnchor) {
+          const tvx = t.dirX * spd, tvz = t.dirZ * spd;
+          u.vx += (tvx - u.vx) * velSmooth;
+          u.vz += (tvz - u.vz) * velSmooth;
+          u.x += u.vx * dt; u.z += u.vz * dt;
+        } else if (t.anchor) {
+          const dx = t.anchor.x - u.x, dz = t.anchor.z - u.z;
+          const d = Math.hypot(dx, dz) + 0.01;
+          const desiredR = 2.2 + Math.sqrt(t.count) * 0.55;
+          const pull = d > desiredR ? Math.min(1.25, (d - desiredR) * 0.28 + 0.55) : 0.25;
+          let gvx = t.dirX * 0.65 + (dx / d) * pull;
+          let gvz = t.dirZ * 0.65 + (dz / d) * pull;
+          const gl = Math.hypot(gvx, gvz) || 1;
+          const followSpd = d > desiredR + 2 ? spd * 1.2 : spd * 1.02;
+          const tvx = (gvx / gl) * followSpd, tvz = (gvz / gl) * followSpd;
+          u.vx += (tvx - u.vx) * velSmooth;
+          u.vz += (tvz - u.vz) * velSmooth;
+          u.x += u.vx * dt; u.z += u.vz * dt;
+        }
+      }
+
+      // High-Tide Wave physical push inland
+      if (waveActive > 0 && u.x > 58 && u.z > 58) {
+        u.x -= 26 * dt; u.z -= 26 * dt;
+      }
+
+      resolveObs(u);
+
+      // Check fatal pits & active manholes (individual unit elimination only)
+      const inv = u.teamId >= 0 && teams[u.teamId].invuln > 0;
+      if (!inv) {
+        for (const p of fixedPits) {
+          if ((u.x - p.x) ** 2 + (u.z - p.z) ** 2 < p.r * p.r) {
+            u.dead = true; spawnBurst(u.x, u.z, 0xfbbf24, 3);
+            if (u.teamId === 0) { playerStats.pitLosses++; if (waveActive > 0) playerStats.tideLosses++; }
+            break;
+          }
+        }
+        if (!u.dead) {
+          for (const mh of dynamicManholes) {
+            if (mh.warn <= 0 && (u.x - mh.x) ** 2 + (u.z - mh.z) ** 2 < mh.r * mh.r) {
+              u.dead = true; spawnBurst(u.x, u.z, 0xff3b30, 3);
+              if (u.teamId === 0) { playerStats.pitLosses++; if (waveActive > 0) playerStats.tideLosses++; }
+              break;
+            }
+          }
+        }
+        // Vehicle hit cap: MAX 3 units per burst
+        if (!u.dead) {
+          for (const v of vehicles) {
+            if (Math.abs(u.x - v.mesh.position.x) < v.hw + 0.8 && Math.abs(u.z - v.mesh.position.z) < v.hd + 0.8) {
+              if (v.burstKills < 3) {
+                v.burstKills++; v.burstCd = 1.1;
+                u.dead = true; spawnBurst(u.x, u.z, 0xef4444, 4);
+                if (u.teamId === 0) { playerStats.carHits++; if (waveActive > 0) playerStats.tideLosses++; sfxCar(); }
+                break;
+              }
+            }
+          }
+        }
+      }
+      if (u.dead) continue;
+
+      // Insert into spatial hash
+      const k = gridKey(u.x, u.z);
+      let b = grid.get(k);
+      if (!b) { b = []; grid.set(k, b); }
+      b.push(i);
+    }
+
+    // O(n) Smooth Boids separation + Exact-Contact PvP + Morph-on-Capture
+    const sepDist = 1.78, touchDistSq = 2.2 * 2.2;
+    const sepFactor = Math.min(0.42, dt * 15);
+    for (let i = 0; i < units.length; i++) {
+      const a = units[i]; if (a.dead) continue;
+      const cx = Math.floor(a.x / CELL), cz = Math.floor(a.z / CELL);
+      for (let ox = -1; ox <= 1; ox++) {
+        for (let oz = -1; oz <= 1; oz++) {
+          const bucket = grid.get(((cx + ox + 100) << 9) | (cz + oz + 100));
+          if (!bucket) continue;
+          for (let bi = 0; bi < bucket.length; bi++) {
+            const j = bucket[bi]; if (j <= i) continue;
+            const b = units[j]; if (b.dead) continue;
+            const dx = b.x - a.x, dz = b.z - a.z;
+            const dSq = dx * dx + dz * dz;
+            if (dSq > 0.0001 && dSq < sepDist * sepDist) {
+              const d = Math.sqrt(dSq);
+              const push = (sepDist - d) * sepFactor;
+              const nx = dx / d, nz = dz / d;
+              if (!(a.isAnchor && a.teamId === b.teamId)) { a.x -= nx * push; a.z -= nz * push; }
+              if (!(b.isAnchor && a.teamId === b.teamId)) { b.x += nx * push; b.z += nz * push; }
+            }
+            if (dSq < touchDistSq && a.teamId !== b.teamId) {
+              if (a.teamId === -1 && b.teamId >= 0) { convertUnit(a, teams[b.teamId]); }
+              else if (b.teamId === -1 && a.teamId >= 0) { convertUnit(b, teams[a.teamId]); }
+              else if (a.teamId >= 0 && b.teamId >= 0) {
+                const ta = teams[a.teamId], tb = teams[b.teamId];
+                if (ta.invuln > 0 || tb.invuln > 0) continue;
+                if (ta.count > tb.count) convertUnit(b, ta, tb);
+                else if (tb.count > ta.count) convertUnit(a, tb, ta);
+              }
+            }
+          }
+        }
+      }
+      // Post-separation obstacle pass prevents wall jitter
+      resolveObs(a);
+    }
+
+    // Metal recruit pickups
+    for (const m of metals) {
+      if (m.taken) continue;
+      m.mesh.rotation.y += dt * 2.4;
+      for (const t of teams) {
+        if (!t.alive || !t.anchor) continue;
+        if ((t.anchor.x - m.x) ** 2 + (t.anchor.z - m.z) ** 2 < 10.5) {
+          m.taken = true; scene.remove(m.mesh);
+          for (let k = 0; k < m.val; k++) {
+            const ang = (k / m.val) * Math.PI * 2;
+            spawnUnit(t.anchor.x + Math.cos(ang) * 2.2, t.anchor.z + Math.sin(ang) * 2.2, t.id, t.species, t.colorNum, false);
+          }
+          spawnBurst(m.x, m.z, 0xfbbf24, 9);
+          if (t.isPlayer) {
+            sfxMetal(m.val);
+            if (m.val === 15) { save.stats.gold++; playerStats.metalG = true; if (m.isPier) playerStats.pierGolds++; toast("🥇 GOLD +15!"); }
+            else if (m.val === 10) { save.stats.silver++; playerStats.metalS = true; toast("🥈 SILVER +10!"); }
+            else { save.stats.copper++; playerStats.metalC = true; toast("🥉 COPPER +5!"); }
+          }
+          break;
+        }
+      }
+    }
+
+    // Compact dead units
+    if (units.length > 0) units = units.filter(u => !u.dead);
+
+    // Update bursts
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const p = bursts[i]; p.life -= dt;
+      p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+      p.vy -= 14 * dt; p.m.scale.setScalar(Math.max(0.01, p.life * 2.2));
+      if (p.life <= 0) { burstGroup.remove(p.m); bursts.splice(i, 1); }
+    }
+
+    // Check sole survivor win
+    if (state === "play" && teams.filter(t => t.alive).length <= 1) finishMatch();
+  }
+
+  function convertUnit(u, winner, loser = null) {
+    u.teamId = winner.id;
+    u.species = winner.species;
+    u.color = winner.colorNum;
+    u.isAnchor = false;
+    u.bounce = 1.48;
+    winner.count++;
+    spawnBurst(u.x, u.z, winner.colorNum, 3);
+    if (winner.isPlayer) {
+      playerStats.converts++;
+      save.stats.converts++;
+      if (matchDur - matchTime <= 10) playerStats.first10++;
+      sfxPop(Math.min(18, winner.count * 0.25));
+    }
+    if (loser) {
+      loser.count--;
+      if (loser.count <= 0) {
+        loser.alive = false;
+        loser.anchor = null;
+        // Full wipe bonus (+10 recruits)
+        if (winner.anchor) {
+          for (let k = 0; k < 10; k++) {
+            const a = (k / 10) * Math.PI * 2;
+            spawnUnit(winner.anchor.x + Math.cos(a) * 2.4, winner.anchor.z + Math.sin(a) * 2.4, winner.id, winner.species, winner.colorNum, false);
+          }
+        }
+        // Species Chain-Reaction Taunt
+        const sp = SPECIES.find(s => s.id === winner.species) || SPECIES[0];
+        if (winner.isPlayer) {
+          playerStats.wipes++; save.stats.wipes++;
+          hitStop = 0.04; shakeAmt = 1.0;
+          sfxWipe();
+          if (loser.species !== winner.species) {
+            playerStats.speciesTaunts.add(loser.species);
+            sfxTaunt(sp.freq);
+            toast(`${sp.icon} ${sp.taunt} (+10 Wipe!)`);
+            for (const uu of units) if (!uu.dead && uu.teamId === winner.id) uu.leap = 1.0;
+          } else {
+            toast(`KO! Eliminated ${loser.name} (+10!)`);
+          }
+        }
+        if (loser.isPlayer && state === "play") handlePlayerDeath();
+      }
+    }
+  }
+
+  /* =====================================================================
+     10. REVIVE & END MATCH
+  ===================================================================== */
+  function getReviveCost() {
+    const pct = Math.min(0.999, (matchDur - matchTime) / Math.max(1, matchDur));
+    const idx = Math.min(9, Math.floor(pct * 10));
+    return { cost: REVIVE_COSTS[idx], pct: Math.round(pct * 100) };
+  }
+
+  function handlePlayerDeath() {
+    if (playerStats.revived) { finishMatch(); return; }
+    state = "revive";
+    const { cost, pct } = getReviveCost();
+    document.getElementById("revElapsedPct").textContent = pct + "%";
+    document.getElementById("revCost").textContent = cost;
+    document.getElementById("revBal").textContent = save.diamonds + " 💎";
+    const btn = document.getElementById("btnDoRevive");
+    btn.disabled = save.diamonds < cost;
+    document.getElementById("revHint").textContent = save.diamonds < cost ? `Need ${cost - save.diamonds} more 💎` : "Respawns with 30% peak crowd + 2s shield";
+    document.getElementById("reviveOverlay").classList.remove("hidden");
+  }
+
+  document.getElementById("btnDoRevive").addEventListener("click", () => {
+    const { cost } = getReviveCost();
+    if (save.diamonds < cost) return;
+    save.diamonds -= cost;
+    playerStats.revived = true;
+    const me = teams[0];
+    me.alive = true; me.invuln = 2.0;
+    const count = Math.max(5, Math.round(playerStats.peak * 0.3));
+    const sp = { x: 0, z: 0 };
+    me.anchor = spawnUnit(sp.x, sp.z, 0, me.species, me.colorNum, true);
+    for (let i = 1; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      spawnUnit(sp.x + Math.cos(a) * 2.5, sp.z + Math.sin(a) * 2.5, 0, me.species, me.colorNum, false);
+    }
+    document.getElementById("reviveOverlay").classList.add("hidden");
+    state = "play";
+    persist(true);
+    toast("💎 Revived! 2s Shield Active!");
+  });
+
+  function finishMatch() {
+    state = "end";
+    const sorted = [...teams].sort((a, b) => (a.alive !== b.alive ? (b.alive ? 1 : -1) : b.count - a.count));
+    const rank = sorted.findIndex(t => t.id === 0) + 1;
+    const me = teams[0];
+    const coins = (rank === 1 ? 450 : rank === 2 ? 260 : rank === 3 ? 160 : 75) + playerStats.wipes * 90 + Math.floor(playerStats.converts * 2);
+    save.coins += coins;
+
+    // Update Challenges Progress
+    if (playerStats.first10 >= 10) addChProg("e01", 10, true);
+    if (playerStats.carHits === 0) addChProg("e02", 1, true);
+    if (playerStats.metalG && playerStats.metalS && playerStats.metalC) addChProg("e03", 1, true);
+    addChProg("e04", playerStats.peak, true);
+    if (playerStats.peak >= 30) addChProg("e05", 1, true);
+    if (playerStats.pwrUsed >= 2) addChProg("e06", 1, true);
+    addChProg("e09", save.stats.copper, true);
+    addChProg("e10", save.stats.silver, true);
+    addChProg("e11", save.stats.gold, true);
+    addChProg("e12", playerStats.converts, true);
+    addChProg("e13", save.stats.speciesPlayed.length, true);
+    if (rank === 1) addChProg("e14", 1, true);
+    addChProg("e15", save.ownedColors.length, true);
+    addChProg("e17", playerStats.sportsVisited.size, true);
+    if (me.alive) addChProg("e18", 1, true);
+    addChProg("m03", playerStats.sidesCrossed.size, true);
+    addChProg("m04", playerStats.peak, true);
+    addChProg("m05", playerStats.peak, true);
+    addChProg("m06", playerStats.peak, true);
+    addChProg("m07", save.stats.gold, true);
+    addChProg("m08", save.stats.silver, true);
+    addChProg("m09", save.stats.copper, true);
+    addChProg("m11", save.stats.speciesPlayed.length, true);
+    addChProg("m12", save.stats.sprints || 0, true);
+    if (rank === 1 && difficulty === "Medium") addChProg("m13", 1, true);
+    addChProg("m14", save.stats.matches, true);
+    addChProg("m15", save.stats.converts, true);
+    if (playerStats.droppedTo1 && playerStats.peak >= 20) addChProg("m16", 1, true);
+    if (rank <= 3 && playerStats.pitLosses === 0) addChProg("h02", 1, true);
+    addChProg("h04", playerStats.converts, true);
+    addChProg("h05", playerStats.peak, true);
+    addChProg("h06", playerStats.peak, true);
+    addChProg("h08", playerStats.pierGolds, true);
+    addChProg("h09", playerStats.speciesTaunts.size, true);
+    addChProg("h10", save.stats.wipes, true);
+    addChProg("h11", save.stats.converts, true);
+    addChProg("h12", save.stats.speciesPlayed.length, true);
+    if (rank === 1 && teamCount >= 20 && !playerStats.revived) addChProg("x01", 1, true);
+    if (rank === 1 && teamCount >= 40 && !playerStats.revived) addChProg("x02", 1, true);
+    if (rank === 1 && difficulty === "Hard" && playerStats.pwrUsed === 0) addChProg("x03", 1, true);
+    addChProg("x04", playerStats.peak, true);
+    addChProg("x05", playerStats.wipes, true);
+    addChProg("x06", save.stats.converts, true);
+    addChProg("x07", save.ownedColors.length, true);
+    addChProg("x08", save.ownedColors.length, true);
+
+    persist(true);
+
+    const badges = ["Inferno Boss", "Pier Bandit", "Alley Bully", "Roadkill Magnet", "Tide Rider", "Apex Mobster", "Metal Hunter", "Ghost"];
+    const chosen = playerStats.pierGolds > 0 ? "Pier Bandit" : playerStats.carHits >= 5 ? "Roadkill Magnet" : rank === 1 ? "Inferno Boss" : badges[Math.floor(Math.random() * badges.length)];
+
+    document.getElementById("endBadge").textContent = chosen;
+    document.getElementById("endRankTitle").textContent = rank === 1 ? "#1 VICTORY" : `#${rank} PLACE`;
+    document.getElementById("endPeak").textContent = playerStats.peak;
+    document.getElementById("endFinal").textContent = me.count;
+    document.getElementById("endWipes").textContent = playerStats.wipes;
+    document.getElementById("endConverts").textContent = playerStats.converts;
+    document.getElementById("endCoinsTotal").textContent = `+${coins} 🪙`;
+
+    const ready = readyChallengeCount();
+    const chEl = document.getElementById("endNewCh");
+    if (ready > 0) {
+      document.getElementById("endNewChTxt").textContent = `💎 ${ready} Challenge(s) ready to claim!`;
+      chEl.classList.remove("hidden");
+    } else chEl.classList.add("hidden");
+
+    document.getElementById("hud").classList.add("hidden");
+    document.getElementById("reviveOverlay").classList.add("hidden");
+    document.getElementById("endOverlay").classList.remove("hidden");
+    refreshHome();
+  }
+
+  /* =====================================================================
+     11. RENDERING (InstancedMesh Species + Shadows + HUD + Edge Arrows)
+  ===================================================================== */
+  function renderFrame(dt) {
+    // Frame-rate independent smooth camera damping
+    const me = teams[0];
+    if (state === "play" && me && me.alive && me.anchor) {
+      const z = 44 + Math.min(48, Math.sqrt(me.count) * 2.4);
+      const sx = shakeAmt * (Math.random() - 0.5) * 1.6;
+      const sz = shakeAmt * (Math.random() - 0.5) * 1.6;
+      const followX = me.anchor.x * 0.65 + me.cx * 0.35;
+      const followZ = me.anchor.z * 0.65 + me.cz * 0.35;
+      const posSmooth = 1 - Math.exp(-8.5 * dt);
+      const zoomSmooth = 1 - Math.exp(-5.0 * dt);
+      camera.position.x += (followX - camera.position.x) * posSmooth + sx;
+      camera.position.y += (z - camera.position.y) * zoomSmooth;
+      camera.position.z += ((followZ + z * 0.85) - camera.position.z) * posSmooth + sz;
+      camera.lookAt(camera.position.x - sx, 0, camera.position.z - z * 0.85 - sz);
+    } else if (state === "home") {
+      const t = performance.now() * 0.00018;
+      camera.position.set(Math.cos(t) * 95, 58, Math.sin(t) * 95);
+      camera.lookAt(0, 0, 0);
+    }
+
+    // Populate InstancedMeshes per species
+    for (const sp of SPECIES) speciesCounts[sp.id] = 0;
+    let sCount = 0;
+
+    for (let i = 0; i < units.length; i++) {
+      const u = units[i];
+      if (u.dead) continue;
+      const im = speciesMeshes[u.species];
+      if (!im) continue;
+      const idx = speciesCounts[u.species]++;
+      if (idx >= MAX_UNITS) continue;
+
+      const spObj = SPECIES.find(s => s.id === u.species) || SPECIES[0];
+      const bob = spObj.anim === "float" ? Math.sin(u.phase * 0.8) * 0.35 + 0.35 : Math.abs(Math.sin(u.phase)) * 0.25;
+      const leapY = u.leap > 0 ? Math.sin(u.leap * Math.PI) * 2.2 : 0;
+      const sc = (u.isAnchor ? 1.18 : 1.0) * u.bounce;
+
+      _pos.set(u.x, bob + leapY, u.z);
+      const t = u.teamId >= 0 ? teams[u.teamId] : null;
+      _eul.set(0, t ? Math.atan2(t.dirX, t.dirZ) : 0, 0);
+      _quat.setFromEuler(_eul);
+      _scl.set(sc, sc, sc);
+      _mat.compose(_pos, _quat, _scl);
+      im.setMatrixAt(idx, _mat);
+      _col.setHex(u.color);
+      im.setColorAt(idx, _col);
+
+      // Contact shadow blob
+      if (sCount < MAX_UNITS) {
+        _pos.set(u.x, 0.05, u.z);
+        _scl.set(sc, 1, sc);
+        _mat.compose(_pos, _quat.identity(), _scl);
+        shadowMesh.setMatrixAt(sCount++, _mat);
+      }
+    }
+    for (const sp of SPECIES) {
+      const im = speciesMeshes[sp.id];
+      im.count = speciesCounts[sp.id];
+      im.visible = im.count > 0;
+      if (im.count > 0) {
+        im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      }
+    }
+    shadowMesh.count = sCount;
+    shadowMesh.visible = sCount > 0;
+    if (sCount > 0) shadowMesh.instanceMatrix.needsUpdate = true;
+
+    renderer.render(scene, camera);
+
+    // Pooled floating pills & edge-of-screen rival pointers
+    const w = window.innerWidth, h = window.innerHeight;
+    for (let i = 0; i < 40; i++) {
+      const t = teams[i];
+      const lbl = teamLabelPool[i], arr = edgeArrowPool[i];
+      if (state !== "play" || !t || !t.alive || t.count <= 0) {
+        lbl.classList.add("hidden"); arr.classList.add("hidden"); continue;
+      }
+      _proj.set(t.cx, 4.3, t.cz).project(camera);
+      let sx = (_proj.x * 0.5 + 0.5) * w;
+      let sy = (-_proj.y * 0.5 + 0.5) * h;
+      const onScreen = _proj.z <= 1 && sx > 20 && sx < w - 20 && sy > 20 && sy < h - 20;
+
+      if (onScreen) {
+        arr.classList.add("hidden");
+        lbl.classList.remove("hidden");
+        lbl.style.left = sx + "px"; lbl.style.top = sy + "px";
+        const nm = lbl.querySelector(".team-pill-name");
+        nm.textContent = t.isPlayer ? "YOU" : t.name;
+        nm.style.color = t.colorHex;
+        const ct = lbl.querySelector(".team-pill-count");
+        ct.textContent = t.count; ct.style.background = t.colorHex;
+      } else {
+        lbl.classList.add("hidden");
+        if (!t.isPlayer && me && me.alive) {
+          if (_proj.z > 1) { sx = w - sx; sy = h - sy; }
+          const cx = Math.max(26, Math.min(w - 26, sx));
+          const cy = Math.max(26, Math.min(h - 26, sy));
+          const dist = Math.hypot(t.cx - me.cx, t.cz - me.cz);
+          const scale = Math.max(0.68, Math.min(1.45, 1.5 - dist / 140));
+          const ang = Math.atan2(sy - h / 2, sx - w / 2) + Math.PI / 2;
+          arr.classList.remove("hidden");
+          arr.style.left = cx + "px"; arr.style.top = cy + "px";
+          arr.style.transform = `translate(-50%,-50%) scale(${scale.toFixed(2)})`;
+          const sh = arr.querySelector(".edge-arrow-shape");
+          sh.style.borderBottomColor = t.colorHex;
+          sh.style.transform = `rotate(${ang}rad)`;
+          arr.querySelector(".edge-arrow-num").textContent = t.count;
+        } else arr.classList.add("hidden");
+      }
+    }
+
+    // Metal recruit floating badges
+    for (let i = 0; i < 16; i++) {
+      const m = metals[i];
+      const ml = metalLabelPool[i];
+      if (state !== "play" || !m || m.taken) { ml.classList.add("hidden"); continue; }
+      _proj.set(m.x, 3.0, m.z).project(camera);
+      const sx = (_proj.x * 0.5 + 0.5) * w;
+      const sy = (-_proj.y * 0.5 + 0.5) * h;
+      if (_proj.z <= 1 && sx > 0 && sx < w && sy > 0 && sy < h) {
+        ml.classList.remove("hidden");
+        ml.style.left = sx + "px"; ml.style.top = sy + "px";
+        ml.textContent = "+" + m.val;
+        ml.style.background = m.val === 15 ? "#fbbf24" : m.val === 10 ? "#e2e8f0" : "#f59e0b";
+      } else ml.classList.add("hidden");
+    }
+
+    // HUD update
+    if (state === "play") {
+      const mm = Math.floor(matchTime / 60), ss = Math.floor(matchTime % 60);
+      document.getElementById("hudTimer").textContent = `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+      const sorted = [...teams].sort((a, b) => b.count - a.count);
+      const rk = sorted.findIndex(t => t.id === 0) + 1;
+      document.getElementById("hudRank").textContent = `#${rk} / ${teams.length}`;
+      const meCount = teams[0] ? teams[0].count : 0;
+      document.getElementById("hudMyCount").textContent = `👥 ${meCount}`;
+      document.getElementById("hudBoard").innerHTML = sorted.slice(0, 5).map(t => `
+        <div class="hud-board-row ${t.isPlayer ? "me" : ""}">
+          <span style="display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;">
+            <span class="dot" style="background:${t.colorHex};"></span>
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;">${t.isPlayer ? "YOU" : t.name}</span>
+          </span>
+          <b style="font-variant-numeric:tabular-nums;">${t.count}</b>
+        </div>
+      `).join("");
+
+      const p = teams[0];
+      const unlocked = p && p.count >= 30;
+      const bQ = document.getElementById("btnPwrQ"), bE = document.getElementById("btnPwrE");
+      bQ.classList.toggle("locked", !unlocked || p.qUses <= 0);
+      bE.classList.toggle("locked", !unlocked || p.eUses <= 0);
+      document.getElementById("pwrQLock").textContent = unlocked ? "READY" : `${p ? p.count : 0}/30`;
+      document.getElementById("pwrELock").textContent = unlocked ? (p.sprintT > 0 ? p.sprintT.toFixed(1) + "s" : "READY") : `${p ? p.count : 0}/30`;
+      document.getElementById("pwrQUses").textContent = `${p ? p.qUses : 0}/2`;
+      document.getElementById("pwrEUses").textContent = `${p ? p.eUses : 0}/2`;
+    }
+  }
+
+  /* =====================================================================
+     12. UI BUILDERS, INPUT & AMBIENT SPARKS
+  ===================================================================== */
+  function hideAllOverlays() {
+    ["homeOverlay","setupOverlay","colorsOverlay","challengesOverlay","rulesOverlay","settingsOverlay","pauseOverlay","reviveOverlay","endOverlay"].forEach(id => {
+      document.getElementById(id).classList.add("hidden");
+    });
+  }
+
+  let activeSpCat = "all";
+  let activeChTier = "All";
+
+  function refreshHome() {
+    document.getElementById("homeCoins").textContent = save.coins.toLocaleString();
+    document.getElementById("homeDiamonds").textContent = save.diamonds;
+    document.getElementById("homeBest").textContent = save.bestPeople;
+    document.getElementById("homeTeamName").value = save.teamName;
+    const sp = SPECIES.find(s => s.id === save.species) || SPECIES[0];
+    document.getElementById("homeSpeciesLabel").textContent = sp.name;
+    document.getElementById("previewTag").textContent = sp.name;
+    const colObj = COLORS.find(c => c.id === save.color) || COLORS[0];
+    document.getElementById("homeColorDot").style.background = colObj.hex;
+    document.getElementById("homeColorName").textContent = colObj.name;
+
+    const rdy = readyChallengeCount();
+    const dot = document.getElementById("chNotifDot");
+    dot.textContent = rdy; dot.classList.toggle("hidden", rdy <= 0);
+
+    // Species Grid (10 Species)
+    const list = activeSpCat === "all" ? SPECIES : SPECIES.filter(s => s.cat === activeSpCat);
+    document.getElementById("homeSpeciesGrid").innerHTML = list.map(s => `
+      <div class="sp-card ${save.species === s.id ? "active" : ""}" data-sp="${s.id}">
+        <div style="font-size:20px;line-height:1.1;">${s.icon}</div>
+        <div style="font-size:10px;font-weight:800;margin-top:2px;">${s.name}</div>
+      </div>
+    `).join("");
+    document.querySelectorAll("[data-sp]").forEach(el => {
+      el.addEventListener("click", () => { sfxClick(); save.species = el.dataset.sp; persist(true); refreshHome(); });
+    });
+  }
+
+  function renderColors() {
+    document.getElementById("colorsCoins").textContent = save.coins.toLocaleString();
+    document.getElementById("colorsGrid").innerHTML = COLORS.map(c => {
+      const owned = save.ownedColors.includes(c.id);
+      const active = save.color === c.id;
+      return `<div class="color-card ${active ? "active" : ""}" data-col="${c.id}">
+        <div class="color-swatch" style="background:${c.hex};"></div>
+        <div style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+        <div style="font-size:10px;font-weight:900;color:${active ? "#fbbf24" : owned ? "#86efac" : "#fca5a5"};margin-top:2px;">
+          ${active ? "Equipped" : owned ? "Equip" : "🪙 " + c.price}
+        </div>
+      </div>`;
+    }).join("");
+    document.querySelectorAll("[data-col]").forEach(el => {
+      el.addEventListener("click", () => {
+        sfxClick();
+        const c = COLORS.find(x => x.id === el.dataset.col);
+        if (!save.ownedColors.includes(c.id)) {
+          if (save.coins < c.price) { toast("Not enough Coins!"); return; }
+          save.coins -= c.price; save.ownedColors.push(c.id); toast(`Unlocked ${c.name}!`);
+        }
+        save.color = c.id; persist(true); renderColors(); refreshHome();
+      });
+    });
+  }
+
+  function renderChallenges() {
+    document.getElementById("chDiamonds").textContent = save.diamonds;
+    const filtered = CHALLENGES.filter(c => {
+      const cl = save.chClaimed.includes(c.id);
+      const pr = save.chProg[c.id] || 0;
+      const rdy = !cl && pr >= c.g;
+      if (activeChTier === "Ready") return rdy;
+      if (activeChTier === "Claimed") return cl;
+      if (activeChTier === "All") return true;
+      return c.tier === activeChTier;
+    });
+    document.getElementById("challengesList").innerHTML = filtered.map(c => {
+      const cl = save.chClaimed.includes(c.id);
+      const pr = Math.min(c.g, save.chProg[c.id] || 0);
+      const rdy = !cl && pr >= c.g;
+      return `<div class="ch-item ${rdy ? "ready" : ""}">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:900;color:#fef3c7;">${c.name} <span style="font-size:10px;color:#fca5a5;">(${c.tier})</span></div>
+          <div style="font-size:11px;color:#fecaca;">${c.desc}</div>
+          <div class="ch-bar"><div style="width:${(pr / c.g * 100).toFixed(0)}%;"></div></div>
+        </div>
+        <button class="btn ${rdy ? "btn-gold" : ""} btn-pill" data-claim="${c.id}" ${rdy ? "" : "disabled"} style="padding:6px 12px;font-size:11px;flex-shrink:0;">
+          ${cl ? "✓" : rdy ? `Claim ${c.r}💎` : `${pr}/${c.g} • ${c.r}💎`}
+        </button>
+      </div>`;
+    }).join("") || `<div style="text-align:center;color:#fca5a5;padding:18px;font-size:12px;">No challenges in this filter yet.</div>`;
+
+    document.querySelectorAll("[data-claim]").forEach(b => {
+      b.addEventListener("click", () => {
+        const c = CHALLENGES.find(x => x.id === b.dataset.claim);
+        if (!c || save.chClaimed.includes(c.id)) return;
+        save.chClaimed.push(c.id); save.diamonds += c.r; sfxMetal(15);
+        toast(`Claimed +${c.r} 💎!`); persist(true); renderChallenges(); refreshHome();
+      });
+    });
+  }
+
+  function renderSettings() {
+    document.getElementById("btnToggleSteer").textContent = save.settings.mouseMode === "follow" ? "Follow Cursor" : "Hold Mouse Button";
+    document.getElementById("btnToggleGfx").textContent = save.settings.gfx === "high" ? "High" : "Balanced";
+    document.getElementById("btnToggleMusic").textContent = save.settings.music ? "ON" : "OFF";
+    document.getElementById("btnToggleSfx").textContent = save.settings.sfx ? "ON" : "OFF";
+    document.getElementById("volSlider").value = Math.round(save.settings.vol * 100);
+    document.getElementById("volPct").textContent = Math.round(save.settings.vol * 100) + "%";
+    document.getElementById("trackButtons").innerHTML = TRACKS.map((tr, i) => `
+      <button class="btn ${save.settings.track === i ? "btn-fire" : ""}" data-track="${i}" style="font-size:11px;padding:7px;">🎵 ${tr.name}</button>
+    `).join("");
+    document.querySelectorAll("[data-track]").forEach(b => {
+      b.addEventListener("click", () => { sfxClick(); save.settings.track = Number(b.dataset.track); persist(true); restartMusic(); renderSettings(); });
+    });
+  }
+
+  // Event listeners
+  document.getElementById("homeTeamName").addEventListener("input", e => { save.teamName = e.target.value.slice(0, 18); persist(false); });
+  document.getElementById("btnSpinName").addEventListener("click", () => {
+    sfxClick(); save.teamName = FUNKY_NAMES[Math.floor(Math.random() * FUNKY_NAMES.length)];
+    document.getElementById("homeTeamName").value = save.teamName; persist(true);
+  });
+  document.querySelectorAll("[data-spcat]").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("[data-spcat]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); activeSpCat = b.dataset.spcat; refreshHome();
+    });
+  });
+  document.querySelectorAll("[data-chtier]").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("[data-chtier]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); activeChTier = b.dataset.chtier; renderChallenges();
+    });
+  });
+  document.querySelectorAll("[data-close]").forEach(b => {
+    b.addEventListener("click", () => { sfxClick(); document.getElementById(b.dataset.close).classList.add("hidden"); });
+  });
+  document.getElementById("btnPlaySetup").addEventListener("click", () => { ensureAudio(); restartMusic(); sfxClick(); document.getElementById("setupOverlay").classList.remove("hidden"); });
+  document.querySelectorAll("[data-preset]").forEach(b => {
+    b.addEventListener("click", () => {
+      sfxClick();
+      document.querySelectorAll("[data-preset]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      const total = Number(b.dataset.preset);
+      document.getElementById("setupMin").value = Math.floor(total / 60);
+      document.getElementById("setupSec").value = total % 60;
+    });
+  });
+  document.getElementById("btnEndQuickClaim").addEventListener("click", () => {
+    let gain = 0;
+    for (const c of CHALLENGES) {
+      if (!save.chClaimed.includes(c.id) && (save.chProg[c.id] || 0) >= c.g) { save.chClaimed.push(c.id); gain += c.r; }
+    }
+    if (gain > 0) {
+      save.diamonds += gain; sfxMetal(15); toast(`Claimed +${gain} 💎!`);
+      document.getElementById("endNewCh").classList.add("hidden");
+      persist(true); refreshHome();
+    }
+  });
+  document.getElementById("btnOpenColors").addEventListener("click", () => { sfxClick(); renderColors(); document.getElementById("colorsOverlay").classList.remove("hidden"); });
+  document.getElementById("btnOpenChallenges").addEventListener("click", () => { sfxClick(); renderChallenges(); document.getElementById("challengesOverlay").classList.remove("hidden"); });
+  document.getElementById("btnClaimAll").addEventListener("click", () => {
+    let gain = 0;
+    for (const c of CHALLENGES) {
+      if (!save.chClaimed.includes(c.id) && (save.chProg[c.id] || 0) >= c.g) { save.chClaimed.push(c.id); gain += c.r; }
+    }
+    if (gain > 0) {
+      save.diamonds += gain; sfxMetal(15); toast(`Claimed +${gain} 💎!`);
+      persist(true); renderChallenges(); refreshHome();
+    } else toast("No completed challenges ready!");
+  });
+  document.getElementById("btnOpenRules").addEventListener("click", () => { sfxClick(); document.getElementById("rulesOverlay").classList.remove("hidden"); });
+  document.getElementById("btnOpenSettings").addEventListener("click", () => { sfxClick(); renderSettings(); document.getElementById("settingsOverlay").classList.remove("hidden"); });
+  document.getElementById("btnPauseSettings").addEventListener("click", () => { sfxClick(); renderSettings(); document.getElementById("settingsOverlay").classList.remove("hidden"); });
+
+  document.getElementById("setupTeamCount").addEventListener("input", e => {
+    document.getElementById("setupTeamCountLbl").textContent = e.target.value + " Teams";
+  });
+  document.querySelectorAll(".diff-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".diff-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); difficulty = b.dataset.diff;
+    });
+  });
+
+  document.getElementById("btnStartMatch").addEventListener("click", () => { ensureAudio(); restartMusic(); sfxClick(); initMatch(false); });
+  document.getElementById("btnEndAgain").addEventListener("click", () => { sfxClick(); initMatch(false); });
+  document.getElementById("btnRevNew").addEventListener("click", () => { sfxClick(); initMatch(false); });
+
+  const goHome = () => {
+    sfxClick(); state = "home";
+    hideAllOverlays(); document.getElementById("hud").classList.add("hidden");
+    document.getElementById("homeOverlay").classList.remove("hidden");
+    initMatch(true); refreshHome();
+  };
+  document.getElementById("btnEndHome").addEventListener("click", goHome);
+  document.getElementById("btnPauseHome").addEventListener("click", goHome);
+  document.getElementById("btnRevHome").addEventListener("click", goHome);
+
+  document.getElementById("btnHudPause").addEventListener("click", () => {
+    if (state === "play") { state = "pause"; document.getElementById("pauseOverlay").classList.remove("hidden"); }
+  });
+  document.getElementById("btnResume").addEventListener("click", () => {
+    document.getElementById("pauseOverlay").classList.add("hidden"); state = "play";
+  });
+
+  const toggleAllMute = () => {
+    const any = save.settings.music || save.settings.sfx;
+    save.settings.music = !any; save.settings.sfx = !any;
+    const icon = save.settings.music ? "🔊" : "🔇";
+    document.getElementById("btnHudMute").textContent = icon;
+    document.getElementById("btnHomeMute").textContent = icon;
+    restartMusic(); persist(true);
+  };
+  document.getElementById("btnHudMute").addEventListener("click", toggleAllMute);
+  document.getElementById("btnHomeMute").addEventListener("click", toggleAllMute);
+
+  document.getElementById("btnToggleSteer").addEventListener("click", () => { save.settings.mouseMode = save.settings.mouseMode === "follow" ? "hold" : "follow"; persist(true); renderSettings(); });
+  document.getElementById("btnToggleGfx").addEventListener("click", () => {
+    save.settings.gfx = save.settings.gfx === "high" ? "low" : "high";
+    const s = save.settings.gfx === "high" ? 2048 : 1024;
+    sunLight.shadow.mapSize.set(s, s);
+    persist(true); renderSettings();
+  });
+  document.getElementById("btnToggleMusic").addEventListener("click", () => { save.settings.music = !save.settings.music; restartMusic(); persist(true); renderSettings(); });
+  document.getElementById("btnToggleSfx").addEventListener("click", () => { save.settings.sfx = !save.settings.sfx; persist(true); renderSettings(); });
+  document.getElementById("volSlider").addEventListener("input", e => { save.settings.vol = e.target.value / 100; document.getElementById("volPct").textContent = e.target.value + "%"; persist(false); });
+
+  document.getElementById("btnPwrQ").addEventListener("click", () => { if (state === "play") triggerPower(teams[0], "q"); });
+  document.getElementById("btnPwrE").addEventListener("click", () => { if (state === "play") triggerPower(teams[0], "e"); });
+
+  // Keyboard & Mouse-first Controls
+  window.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+    if (state === "play") {
+      if (k === "q") triggerPower(teams[0], "q");
+      if (k === "e" || k === " ") { e.preventDefault(); triggerPower(teams[0], "e"); }
+      if (k === "p" || k === "escape") { state = "pause"; document.getElementById("pauseOverlay").classList.remove("hidden"); }
+    } else if (state === "pause" && (k === "p" || k === "escape")) {
+      document.getElementById("pauseOverlay").classList.add("hidden"); state = "play";
+    }
+    if (k === "m") toggleAllMute();
+  });
+  window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+  function updateMouseWorld(clientX, clientY) {
+    _ndc.x = (clientX / window.innerWidth) * 2 - 1;
+    _ndc.y = -(clientY / window.innerHeight) * 2 + 1;
+    _ray.setFromCamera(_ndc, camera);
+    if (_ray.ray.intersectPlane(_groundPlane, _mouseWorld)) {
+      mouseSteer.x = _mouseWorld.x; mouseSteer.z = _mouseWorld.z;
+      cursorRing.position.set(_mouseWorld.x, 0.22, _mouseWorld.z);
+    }
+  }
+  renderer.domElement.addEventListener("pointerdown", e => {
+    ensureAudio();
+    mouseSteer.down = true;
+    mouseSteer.active = true;
+    mouseSteer.sx = e.clientX;
+    mouseSteer.sy = e.clientY;
+    updateMouseWorld(e.clientX, e.clientY);
+  });
+  window.addEventListener("pointermove", e => {
+    mouseSteer.sx = e.clientX;
+    mouseSteer.sy = e.clientY;
+    if (state !== "play") { cursorRing.visible = false; return; }
+    if (save.settings.mouseMode === "follow" || mouseSteer.down) {
+      mouseSteer.active = true; cursorRing.visible = true;
+      updateMouseWorld(e.clientX, e.clientY);
+    } else cursorRing.visible = false;
+  });
+  window.addEventListener("pointerup", () => {
+    mouseSteer.down = false;
+    if (save.settings.mouseMode === "hold") { mouseSteer.active = false; cursorRing.visible = false; }
+  });
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    sparkCanvas.width = window.innerWidth;
+    sparkCanvas.height = window.innerHeight;
+  });
+
+  // Ambient fiery sparks on overlays
+  const sparkCanvas = document.getElementById("sparkCanvas");
+  const sctx = sparkCanvas.getContext("2d");
+  sparkCanvas.width = window.innerWidth; sparkCanvas.height = window.innerHeight;
+  const sparks = Array.from({ length: 34 }, () => ({
+    x: Math.random() * sparkCanvas.width, y: Math.random() * sparkCanvas.height,
+    r: 1 + Math.random() * 2.2, vy: -0.4 - Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.6,
+    a: 0.35 + Math.random() * 0.55
+  }));
+  function drawSparks() {
+    sctx.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
+    if (state === "play") return;
+    for (const s of sparks) {
+      s.x += s.vx; s.y += s.vy;
+      if (s.y < -6) { s.y = sparkCanvas.height + 6; s.x = Math.random() * sparkCanvas.width; }
+      sctx.fillStyle = Math.random() > 0.4 ? `rgba(255,107,53,${s.a})` : `rgba(251,191,36,${s.a})`;
+      sctx.beginPath(); sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); sctx.fill();
+    }
+  }
+
+  // Interactive mini turntable preview of equipped Species + Full-Body Color on Home Screen
+  const pvCanvas = document.getElementById("previewCanvas");
+  const pvCtx = pvCanvas ? pvCanvas.getContext("2d") : null;
+  function drawSpeciesPreview(now) {
+    if (!pvCtx || state !== "home") return;
+    const sp = SPECIES.find(s => s.id === save.species) || SPECIES[0];
+    const col = COLORS.find(c => c.id === save.color) || COLORS[0];
+    pvCtx.clearRect(0, 0, 96, 84);
+    const t = now * 0.003;
+    const bob = Math.sin(t * 2) * 3.5;
+    // Glowing turntable pedestal
+    pvCtx.fillStyle = "rgba(255, 86, 64, 0.25)";
+    pvCtx.beginPath(); pvCtx.ellipse(48, 69, 28, 8, 0, 0, Math.PI * 2); pvCtx.fill();
+    pvCtx.strokeStyle = col.hex; pvCtx.lineWidth = 2;
+    pvCtx.beginPath(); pvCtx.ellipse(48, 69, 24, 6.5, 0, 0, Math.PI * 2); pvCtx.stroke();
+    // Full-body tinted silhouette halo + species emblem
+    pvCtx.fillStyle = col.hex;
+    pvCtx.beginPath(); pvCtx.arc(48, 38 + bob, 20, 0, Math.PI * 2); pvCtx.fill();
+    pvCtx.strokeStyle = "#fff7ed"; pvCtx.lineWidth = 2; pvCtx.stroke();
+    pvCtx.font = "24px system-ui"; pvCtx.textAlign = "center"; pvCtx.textBaseline = "middle";
+    pvCtx.fillText(sp.icon, 48, 39 + bob);
+  }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - lastNow) / 1000 || 0.016);
+    lastNow = now;
+    if (state === "play" || state === "home") stepSimulation(dt);
+    renderFrame(dt);
+    drawSparks();
+    drawSpeciesPreview(now);
+  }
+
+  // Boot
+  buildCity();
+  refreshHome();
+  initMatch(true);
+  lastNow = performance.now();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
