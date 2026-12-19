@@ -8,7 +8,7 @@ A single-file 3D crowd-battle `.io` game built with **Three.js** and vanilla Jav
 ![Mob Rules Home Screen](screenshot-home.png)
 ![Mob Rules Challenges UI](screenshot-ui.png)
 
-## ✨ Key Features
+## ✨ Key Features 
 - **Fair, Skill-Based PvP:** Every team starts with 1 runner (0 followers). Conversions happen strictly on direct unit contact—no AoE wipes, no stat upgrades, and AI difficulty only adjusts reaction speed.
 - **Dynamic Urban Diorama (Ember District):** A 220×220 map featuring a 3-sided 4-lane highway with traffic lights and moving vehicles (capped at 3 kills per hit burst), 3 sports grounds, fixed pits, dynamic warning manholes, and a South-East coast with periodic High-Tide Waves and a Dead-End Pier.
 - **Customization & Progression:** 10 procedural 3D species (Humans, Animals, Robots, Celestial) with morph-on-capture and species taunts, 44 unlockable full-body team colors, 54 persistent challenges, time-scaled Diamond revives, and 2-second `localStorage` auto-saves.
