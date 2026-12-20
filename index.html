@@ -496,6 +496,9 @@
       padding: 3px 8px; border-radius: 999px;
     }
   </style>
+
+<script data-goatcounter="https://mobrush.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  
 </head>
 <body>
   <div id="canvasWrap"></div>
@@ -3208,6 +3211,19 @@
     lastNow = performance.now();
     requestAnimationFrame(loop);
   };
+
+let _sec = 0, _clk = 0;
+  document.addEventListener("pointerdown", (e) => { if (e.isTrusted) _clk++; }, { passive: true });
+  setInterval(() => { if (state === "play" && !document.hidden) _sec += 15; }, 15000);
+  function _sendStats() {
+    if (!window.goatcounter || !window.goatcounter.count) return;
+    if (_sec > 0) window.goatcounter.count({ path: "play-seconds", title: "Play Seconds", event: true });
+    if (_clk > 0) window.goatcounter.count({ path: "clicks-batch", title: "Clicks Batch", event: true });
+    _sec = 0; _clk = 0;
+  }
+  setInterval(_sendStats, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) _sendStats(); });
+  
 })();
 </script>
 </body>
