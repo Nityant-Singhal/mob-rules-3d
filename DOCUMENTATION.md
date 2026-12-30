@@ -1,11 +1,11 @@
 ================================================================================
-                    MOB RULES â€” COMPLETE GAME DOCUMENTATION
+                    MOB RULES — COMPLETE GAME DOCUMENTATION
                   (Human-Readable Blueprint & Technical Spec)
 ================================================================================
 
 Document Purpose:
 This file explains everything about "Mob Rules" in plain, well-organized
-languageâ€”how to play, every rule and feature, how the code works under the hood,
+language—how to play, every rule and feature, how the code works under the hood,
 and all exact game numbers. You can use this as a personal reference, a design
 reference guide for future updates.
 
@@ -16,7 +16,7 @@ reference guide for future updates.
 - Game Title:        Mob Rules
 - Genre:             3D Urban Crowd-Battle .io Game
 - Platform:          Single-file HTML5 / CSS3 / JavaScript (Client-Side Only)
-- Core Engine:       Three.js (r128 via CDN) â€” Zero external image/audio files
+- Core Engine:       Three.js (r128 via CDN) — Zero external image/audio files
 - Save System:       Browser localStorage (Key: "mob_rules_save_v5")
 - Auto-Save:         Saves automatically every 2 seconds during gameplay, plus
                      immediately on purchases, challenge claims, and match end.
@@ -41,7 +41,7 @@ STEP 1: Customize on the Home Screen
 STEP 2: Configure Your Match
   1. Click the big "PLAY" button at the bottom of the Home Screen.
   2. Choose a Quick Timer Preset (1m, 2m, 3m, 5m, 7.5m, 10m) OR type exact
-     Minutes (0â€“12) and Seconds (0â€“59) manually (clamped between 00:20 and 12:00).
+     Minutes (0–12) and Seconds (0–59) manually (clamped between 00:20 and 12:00).
   3. Slide the Total Teams selector between 6 and 40 teams.
   4. Choose Bot Difficulty: Very Easy, Easy, Medium (default), or Hard.
   5. Click "START MATCH".
@@ -51,7 +51,7 @@ STEP 3: Grow, Fight & Survive
      followers).
   2. Touch neutral white pedestrians to convert them into your species & color.
   3. Pick up glowing Metal Recruits (Copper +5, Silver +10, Gold +15) for fast
-     growthâ€”especially the guaranteed Gold (+15) at the Dead-End Pier tip.
+     growth—especially the guaranteed Gold (+15) at the Dead-End Pier tip.
   4. Hunt smaller rival mobs to absorb their units on direct contact. Avoid
      larger mobs!
   5. Once you reach 30+ members, your two Powerups unlock (Q: +20 Recruits,
@@ -84,7 +84,7 @@ Keyboard Controls (Optional):
 ================================================================================
 Map Size: 220 x 220 world units (coordinates from -110 to +110 on X and Z).
 
-Zone A â€” Central City & Sports Grounds:
+Zone A — Central City & Sports Grounds:
   - 7 non-enterable residential/commercial buildings with varied heights and
     roof trims.
   - 8 solid trees acting as tactical choke points that split formations.
@@ -93,14 +93,14 @@ Zone A â€” Central City & Sports Grounds:
       2. Cricket Ground     (x: +38, z: -42)
       3. Basketball Court   (x: -38, z: +42)
 
-Zone B â€” 3-Sided 4-Lane Highway Perimeter (North, West, East):
+Zone B — 3-Sided 4-Lane Highway Perimeter (North, West, East):
   - Road speed modifier = 1.12x (faster movement on asphalt).
   - 5 active moving Cars & Buses patrolling lanes.
   - 3 Painted Crosswalks with flashing Green/Red traffic lights that cycle
     (6.5s green / 4.0s red), temporarily pausing approaching vehicles so players
     can time crossings or herd rivals into traffic.
 
-Zone C â€” South-East Coast, High-Tide Wave & Dead-End Pier:
+Zone C — South-East Coast, High-Tide Wave & Dead-End Pier:
   - Sandy beach & boardwalk (speed modifier = 0.85x) bordering ocean water.
   - Dead-End Wooden Pier extending into the water (tip at x: 90, z: 90) with a
     guaranteed Gold (+15) recruit spawn that respawns periodically.
@@ -108,7 +108,7 @@ Zone C â€” South-East Coast, High-Tide Wave & Dead-End Pier:
     a HUD warning banner and wave sound, physically pushing any unit near the
     coast inland toward the city.
 
-Zone D â€” Fatal Pits & Dynamic Manholes:
+Zone D — Fatal Pits & Dynamic Manholes:
   - 3 Fixed Fatal Pits marked with bright yellow warning rims.
   - Dynamic Street-Corner Manholes: Spawn periodically (up to 3 active at once)
     with a 3-second pulsing orange warning ring before opening for 14 seconds.
@@ -160,7 +160,7 @@ Zone D â€” Fatal Pits & Dynamic Manholes:
 
 10. Fair Bot Difficulty (No Stat Cheats):
     Difficulty only changes bot reaction interval (how fast bots re-evaluate
-    threats, targets, and hazards)â€”never their speed or strength:
+    threats, targets, and hazards)—never their speed or strength:
       * Very Easy: 0.48s reaction
       * Easy:      0.34s reaction
       * Medium:    0.22s reaction (Default)
@@ -177,7 +177,7 @@ A. 10 Playable Species (4 Categories):
    - Celestial: Star-Kin (float), Nova-Wisp (float)
 
 B. 44 Full-Body Team Colors (Color-Only Shop):
-   - 100% skill-based PvP: NO hats, glasses, crowns, accessories, or 1â€“10 stat
+   - 100% skill-based PvP: NO hats, glasses, crowns, accessories, or 1–10 stat
      upgrades.
    - 4 Free Starters (Inferno Red, Ember Orange, Royal Cobalt, Emerald Leaf)
    - 40 Unlockable Shades priced from 150 Coins up to 6,000 Coins.
@@ -195,19 +195,19 @@ D. Match Coin Rewards Formula:
 
 E. 54 Persistent Challenges (Subway Surfers Style):
    - Easy   (18 challenges): 1 Diamond each
-   - Medium (16 challenges): 2â€“3 Diamonds each
-   - Hard   (12 challenges): 4â€“5 Diamonds each
-   - Expert  (8 challenges): 6â€“8 Diamonds each
+   - Medium (16 challenges): 2–3 Diamonds each
+   - Hard   (12 challenges): 4–5 Diamonds each
+   - Expert  (8 challenges): 6–8 Diamonds each
    - Includes a "Claim All" button in the Challenges modal and a quick-claim
      banner on the End Screen.
 
 F. Hard Time-Scaled Diamond Revive (Max 1 Revive Per Match):
    Cost scales based on which 10% decile of the match timer has elapsed:
-     0â€“10%:   1 Diamond    |   50â€“60%:   8 Diamonds
-     10â€“20%:  2 Diamonds   |   60â€“70%:  11 Diamonds
-     20â€“30%:  3 Diamonds   |   70â€“80%:  14 Diamonds
-     30â€“40%:  4 Diamonds   |   80â€“90%:  17 Diamonds
-     40â€“50%:  6 Diamonds   |   90â€“100%: 20 Diamonds
+     0–10%:   1 Diamond    |   50–60%:   8 Diamonds
+     10–20%:  2 Diamonds   |   60–70%:  11 Diamonds
+     20–30%:  3 Diamonds   |   70–80%:  14 Diamonds
+     30–40%:  4 Diamonds   |   80–90%:  17 Diamonds
+     40–50%:  6 Diamonds   |   90–100%: 20 Diamonds
    Reviving respawns you safely at the center with 30% of your peak crowd
    (minimum 5 units) and 2 seconds of invulnerability.
 
@@ -220,7 +220,7 @@ into 12 clean sections inside an IIFE:
 
 1. Geometry Merging (`mergeBufferGeometries`):
    Combines primitive Three.js shapes (boxes, spheres, cones, cylinders) into a
-   single non-indexed BufferGeometry per speciesâ€”zero external 3D models needed.
+   single non-indexed BufferGeometry per species—zero external 3D models needed.
 
 2. Instanced Rendering (`THREE.InstancedMesh`):
    - One InstancedMesh pool per species (10 pools, up to 1,400 units max) plus
@@ -250,7 +250,7 @@ into 12 clean sections inside an IIFE:
 6. Pooled 2D HUD & Off-Screen Edge Arrows:
    - 40 pre-created DOM elements for floating team pills, 40 for off-screen
      directional rival arrows (which scale larger when close and smaller when
-     far), and 16 for floating metal recruit badgesâ€”zero DOM churn per frame.
+     far), and 16 for floating metal recruit badges—zero DOM churn per frame.
 
 7. Procedural Web Audio Engine:
    - Uses Web Audio API oscillators and gain envelopes to synthesize all SFX
@@ -268,4 +268,4 @@ into 12 clean sections inside an IIFE:
 - Add seasonal map themes or weather toggles (rain, night headlights).
 - Add replay / highlight clip export for 1st-place victories.
 ================================================================================
-Â© 2026 Nityant Singhal. Released under the MIT License.
+© 2026 Nityant Singhal. Released under the MIT License.
