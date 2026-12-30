@@ -1,10 +1,10 @@
-<!-- Mob Rush — Built by Nityant Singhal | © 2026 Nityant Singhal (MIT License) -->
+<!-- Mob Rush â€” Built by Nityant Singhal | Â© 2026 Nityant Singhal (MIT License) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mob Rush — Version 3.0</title>
+  <title>Mob Rush â€” Version 3.0</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -516,10 +516,10 @@
   <div id="hud" class="hidden">
     <div class="hud-top">
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <button id="btnHudPause" class="btn btn-pill" style="pointer-events:auto;padding:6px 11px;font-size:12px;">⏸</button>
-        <button id="btnHudMute" class="btn btn-pill" style="pointer-events:auto;padding:6px 10px;font-size:12px;">🔊</button>
-        <button id="btnHudFull" class="btn btn-pill" style="pointer-events:auto;padding:6px 10px;font-size:12px;" title="Fullscreen">⛶</button>
-        <span id="saveBadge">💾 Saved</span>
+        <button id="btnHudPause" class="btn btn-pill" style="pointer-events:auto;padding:6px 11px;font-size:12px;">â¸</button>
+        <button id="btnHudMute" class="btn btn-pill" style="pointer-events:auto;padding:6px 10px;font-size:12px;">ðŸ”Š</button>
+        <button id="btnHudFull" class="btn btn-pill" style="pointer-events:auto;padding:6px 10px;font-size:12px;" title="Fullscreen">â›¶</button>
+        <span id="saveBadge">ðŸ’¾ Saved</span>
       </div>
 
       <div class="hud-center-wrap">
@@ -528,12 +528,12 @@
           <span style="opacity:0.4;">|</span>
           <span id="hudRank" style="color:var(--gold);"> #1 / 15</span>
           <span style="opacity:0.4;">|</span>
-          <span id="hudMyCount" style="color:#ff8a7a;">👥 1</span>
+          <span id="hudMyCount" style="color:#ff8a7a;">ðŸ‘¥ 1</span>
         </div>
-        <div id="graceBadge" class="badge-pill hidden">🛡️ TRUCE: 20s</div>
-        <div id="waveBanner" class="badge-pill hidden">🌊 HIGH-TIDE WAVE!</div>
-        <div id="rushBanner" class="badge-pill hidden">🎁 GOLDEN RUSH DROP!</div>
-        <div id="frenzyBanner" class="badge-pill hidden">🔥 FINAL FRENZY!</div>
+        <div id="graceBadge" class="badge-pill hidden">ðŸ›¡ï¸ TRUCE: 20s</div>
+        <div id="waveBanner" class="badge-pill hidden">ðŸŒŠ HIGH-TIDE WAVE!</div>
+        <div id="rushBanner" class="badge-pill hidden">ðŸŽ GOLDEN RUSH DROP!</div>
+        <div id="frenzyBanner" class="badge-pill hidden">ðŸ”¥ FINAL FRENZY!</div>
       </div>
 
       <div class="hud-board" id="hudBoard"></div>
@@ -544,27 +544,27 @@
       <!-- Player-Exclusive Powerups Bar -->
       <div class="hud-pwrs">
         <button id="btnPwrQ" class="pwr-btn" title="+20 Recruits (Q)">
-          <span class="pwr-key">Q</span><span style="font-size:20px;">🔥</span>
+          <span class="pwr-key">Q</span><span style="font-size:20px;">ðŸ”¥</span>
           <span style="font-size:9px;font-weight:900;">+20</span>
           <span id="pwrQUses" class="pwr-uses">0</span>
         </button>
         <button id="btnPwrE" class="pwr-btn" title="Group Sprint (E / Space)">
-          <span class="pwr-key">E</span><span style="font-size:20px;">⚡</span>
+          <span class="pwr-key">E</span><span style="font-size:20px;">âš¡</span>
           <span style="font-size:9px;font-weight:900;">SPRINT</span>
           <span id="pwrEUses" class="pwr-uses">0</span>
         </button>
         <button id="btnPwrM" class="pwr-btn" title="Magnet (M)">
-          <span class="pwr-key">M</span><span style="font-size:20px;">🧲</span>
+          <span class="pwr-key">M</span><span style="font-size:20px;">ðŸ§²</span>
           <span style="font-size:9px;font-weight:900;">MAGNET</span>
           <span id="pwrMUses" class="pwr-uses">0</span>
         </button>
         <button id="btnPwrR" class="pwr-btn" title="Aegis Shield (R)">
-          <span class="pwr-key">R</span><span style="font-size:20px;">🛡️</span>
+          <span class="pwr-key">R</span><span style="font-size:20px;">ðŸ›¡ï¸</span>
           <span style="font-size:9px;font-weight:900;">SHIELD</span>
           <span id="pwrRUses" class="pwr-uses">0</span>
         </button>
         <button id="btnPwrF" class="pwr-btn" title="Shockwave Repel (F)">
-          <span class="pwr-key">F</span><span style="font-size:20px;">💥</span>
+          <span class="pwr-key">F</span><span style="font-size:20px;">ðŸ’¥</span>
           <span style="font-size:9px;font-weight:900;">REPEL</span>
           <span id="pwrFUses" class="pwr-uses">0</span>
         </button>
@@ -575,17 +575,17 @@
     </div>
   </div>
 
-  <!-- ARCADE HOME SCREEN (Direct Entry — No Bomb Splash) -->
+  <!-- ARCADE HOME SCREEN (Direct Entry â€” No Bomb Splash) -->
   <div id="homeOverlay">
     <div class="home-top">
       <!-- Top-Left: Profile Pill + Choose Skin -->
       <div class="home-tl interactive">
         <div class="profile-pill">
-          <div id="homeAvatar" class="profile-avatar" style="background:#ef4444;">🧑</div>
+          <div id="homeAvatar" class="profile-avatar" style="background:#ef4444;">ðŸ§‘</div>
           <div style="flex:1;min-width:0;">
             <div style="display:flex;align-items:center;gap:4px;">
               <input id="homeTeamName" class="inp" type="text" maxlength="18" value="PseudoIntels233" style="padding:3px 7px;font-size:12px;" />
-              <button id="btnSpinName" class="btn" style="padding:3px 7px;font-size:12px;" title="Funky Name Generator">🎲</button>
+              <button id="btnSpinName" class="btn" style="padding:3px 7px;font-size:12px;" title="Funky Name Generator">ðŸŽ²</button>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#fef3c7;margin-top:3px;">
               <span>Lv.<span id="homeLevel">1</span></span>
@@ -595,7 +595,7 @@
           </div>
         </div>
         <button id="btnChooseSkin" class="btn btn-blue btn-pill" style="padding:8px 14px;font-size:12px;width:fit-content;">
-          👕 Choose Skin (10 & 44)
+          ðŸ‘• Choose Skin (10 & 44)
         </button>
       </div>
 
@@ -608,14 +608,14 @@
       <!-- Top-Right: Currency, Fullscreen, Mute, Settings & Daily Claim -->
       <div class="home-tr interactive">
         <div class="util-row">
-          <div class="currency-pill" style="color:#fbbf24;">🪙 <span id="homeCoins">0</span></div>
-          <div class="currency-pill" style="color:#7dd3fc;">💎 <span id="homeDiamonds">0</span></div>
-          <button id="btnHomeFull" class="btn btn-pill" style="padding:6px 10px;font-size:13px;" title="Fullscreen">⛶</button>
-          <button id="btnHomeMute" class="btn btn-pill" style="padding:6px 10px;font-size:13px;" title="Audio Mute">🔊</button>
-          <button id="btnOpenSettings" class="btn btn-pill" style="padding:6px 10px;font-size:13px;" title="Settings">⚙️</button>
+          <div class="currency-pill" style="color:#fbbf24;">ðŸª™ <span id="homeCoins">0</span></div>
+          <div class="currency-pill" style="color:#7dd3fc;">ðŸ’Ž <span id="homeDiamonds">0</span></div>
+          <button id="btnHomeFull" class="btn btn-pill" style="padding:6px 10px;font-size:13px;" title="Fullscreen">â›¶</button>
+          <button id="btnHomeMute" class="btn btn-pill" style="padding:6px 10px;font-size:13px;" title="Audio Mute">ðŸ”Š</button>
+          <button id="btnOpenSettings" class="btn btn-pill" style="padding:6px 10px;font-size:13px;" title="Settings">âš™ï¸</button>
         </div>
         <button id="btnDailyReward" class="gift-btn">
-          <span>🎁</span>
+          <span>ðŸŽ</span>
           <span id="dailyBtnText">CLAIM!</span>
           <span id="mysteryProgTxt" style="font-size:10px;background:#1c0b04;color:#fde047;padding:1px 6px;border-radius:999px;">0/3</span>
         </button>
@@ -628,27 +628,27 @@
         <span id="mascotTapHint">TAP MASCOT!</span>
       </div>
       <button id="btnPlayNow" class="btn btn-play-green interactive">
-        ▶ PLAY — TAP TO START
+        â–¶ PLAY â€” TAP TO START
       </button>
     </div>
 
     <!-- Bottom Dock: 4 Glossy Arcade Cards -->
     <div class="home-dock interactive">
       <button id="btnDockShop" class="dock-card dock-shop">
-        <span style="font-size:22px;">🛒</span>
+        <span style="font-size:22px;">ðŸ›’</span>
         <span>SHOP</span>
       </button>
       <button id="btnDockChallenges" class="dock-card dock-ch">
-        <span style="font-size:22px;">🏆</span>
+        <span style="font-size:22px;">ðŸ†</span>
         <span>CHALLENGES</span>
         <span id="chNotifDot" class="notif-dot hidden">0</span>
       </button>
       <button id="btnDockRules" class="dock-card dock-rule">
-        <span style="font-size:22px;">📖</span>
+        <span style="font-size:22px;">ðŸ“–</span>
         <span>RULES</span>
       </button>
       <button id="btnDockLB" class="dock-card dock-lb">
-        <span style="font-size:22px;">🏅</span>
+        <span style="font-size:22px;">ðŸ…</span>
         <span>LEADERBOARD</span>
       </button>
     </div>
@@ -658,14 +658,14 @@
   <div id="skinOverlay" class="overlay hidden">
     <div class="glass modal-card">
       <div class="modal-head">
-        <div class="modal-title">👕 Choose Skin — Species & Colors</div>
-        <button class="btn btn-pill" data-close="skinOverlay" style="padding:5px 12px;">✕</button>
+        <div class="modal-title">ðŸ‘• Choose Skin â€” Species & Colors</div>
+        <button class="btn btn-pill" data-close="skinOverlay" style="padding:5px 12px;">âœ•</button>
       </div>
       <div style="font-size:11px;font-weight:900;color:#fca5a5;text-transform:uppercase;">Species (10)</div>
       <div id="skinSpeciesGrid" class="species-strip"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:11px;font-weight:900;color:#fca5a5;text-transform:uppercase;">Full-Body Color (44)</span>
-        <span class="currency-pill" style="color:#fbbf24;">🪙 <span id="skinCoins">0</span></span>
+        <span class="currency-pill" style="color:#fbbf24;">ðŸª™ <span id="skinCoins">0</span></span>
       </div>
       <div id="skinColorsGrid" class="color-grid scroll-y" style="max-height:42vh;"></div>
     </div>
@@ -675,15 +675,15 @@
   <div id="shopOverlay" class="overlay hidden">
     <div class="glass modal-card">
       <div class="modal-head">
-        <div class="modal-title">🛒 Arcade Shop</div>
+        <div class="modal-title">ðŸ›’ Arcade Shop</div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <span class="currency-pill" style="color:#fbbf24;">🪙 <span id="shopCoins">0</span></span>
-          <button class="btn btn-pill" data-close="shopOverlay" style="padding:5px 12px;">✕</button>
+          <span class="currency-pill" style="color:#fbbf24;">ðŸª™ <span id="shopCoins">0</span></span>
+          <button class="btn btn-pill" data-close="shopOverlay" style="padding:5px 12px;">âœ•</button>
         </div>
       </div>
       <div class="ch-tabs">
-        <button class="ch-tab active" data-shoptab="powerups">⚡ Powerups</button>
-        <button class="ch-tab" data-shoptab="colors">🎨 Colors (44)</button>
+        <button class="ch-tab active" data-shoptab="powerups">âš¡ Powerups</button>
+        <button class="ch-tab" data-shoptab="colors">ðŸŽ¨ Colors (44)</button>
       </div>
       <div id="shopPowerupsPane" class="rules-grid"></div>
       <div id="shopColorsPane" class="color-grid scroll-y hidden" style="max-height:58vh;"></div>
@@ -694,11 +694,11 @@
   <div id="challengesOverlay" class="overlay hidden">
     <div class="glass modal-card">
       <div class="modal-head">
-        <div class="modal-title">🏆 Challenges (54)</div>
+        <div class="modal-title">ðŸ† Challenges (54)</div>
         <div style="display:flex;align-items:center;gap:8px;">
           <button id="btnClaimAll" class="btn btn-gold btn-pill" style="padding:5px 12px;font-size:11px;">Claim All</button>
-          <span class="currency-pill" style="color:#7dd3fc;">💎 <span id="chDiamonds">0</span></span>
-          <button class="btn btn-pill" data-close="challengesOverlay" style="padding:5px 12px;">✕</button>
+          <span class="currency-pill" style="color:#7dd3fc;">ðŸ’Ž <span id="chDiamonds">0</span></span>
+          <button class="btn btn-pill" data-close="challengesOverlay" style="padding:5px 12px;">âœ•</button>
         </div>
       </div>
       <div class="ch-tabs" id="chFilterTabs">
@@ -718,18 +718,18 @@
   <div id="rulesOverlay" class="overlay hidden">
     <div class="glass modal-card" style="max-width:700px;">
       <div class="modal-head">
-        <div class="modal-title">📖 Visual Guide</div>
-        <button class="btn btn-pill" data-close="rulesOverlay" style="padding:5px 12px;">✕</button>
+        <div class="modal-title">ðŸ“– Visual Guide</div>
+        <button class="btn btn-pill" data-close="rulesOverlay" style="padding:5px 12px;">âœ•</button>
       </div>
       <div class="rules-grid scroll-y" style="max-height:66vh;">
-        <div class="rule-box"><h4>🖱 Steer & Move</h4>Mouse follow (or hold), <b>WASD / Arrows</b>, or floating touch joystick. <b>P / Esc</b> pauses.</div>
-        <div class="rule-box"><h4>🛡️ 20s Truce</h4>No team-vs-team kills in the first <b>20 seconds</b>. Grab neutrals & metals first!</div>
-        <div class="rule-box"><h4>⚔️ Exact-Contact PvP</h4>Fair 0-start. Green ring = <b>Prey</b>, Red ring + <b>!</b> = <b>Predator</b>, Gold ring = <b>#1 Leader</b>.</div>
-        <div class="rule-box"><h4>🚗 Vehicles & Pits</h4>Traffic kills max <b>3 units per burst</b>. Pits & dynamic manholes only claim units inside the rim.</div>
-        <div class="rule-box"><h4>🌊 Coast & Pier</h4>SE Beach has a <b>Ferris Wheel</b>, <b>Lighthouse Pier Gold (+15)</b>, and a <b>High-Tide Wave</b> every ~45s.</div>
-        <div class="rule-box"><h4>⚡ Player Powerups</h4><b>Q</b> +20 | <b>E/Space</b> Sprint | <b>M</b> Magnet | <b>R</b> Shield | <b>F</b> Repel. AI uses zero powerups!</div>
-        <div class="rule-box"><h4>🎁 Golden Rush</h4>Every ~30s a giant <b>Gold Piñata</b> drops with a sky beam. Final 20s = <b>FRENZY!</b></div>
-        <div class="rule-box"><h4>💎 Progressive Revive</h4>1st: <b>1💎</b> | 2nd: <b>2💎</b> | 3rd: <b>3💎</b> | Nth: <b>N💎</b>. 5s window to respawn safely.</div>
+        <div class="rule-box"><h4>ðŸ–± Steer & Move</h4>Mouse follow (or hold), <b>WASD / Arrows</b>, or floating touch joystick. <b>P / Esc</b> pauses.</div>
+        <div class="rule-box"><h4>ðŸ›¡ï¸ 20s Truce</h4>No team-vs-team kills in the first <b>20 seconds</b>. Grab neutrals & metals first!</div>
+        <div class="rule-box"><h4>âš”ï¸ Exact-Contact PvP</h4>Fair 0-start. Green ring = <b>Prey</b>, Red ring + <b>!</b> = <b>Predator</b>, Gold ring = <b>#1 Leader</b>.</div>
+        <div class="rule-box"><h4>ðŸš— Vehicles & Pits</h4>Traffic kills max <b>3 units per burst</b>. Pits & dynamic manholes only claim units inside the rim.</div>
+        <div class="rule-box"><h4>ðŸŒŠ Coast & Pier</h4>SE Beach has a <b>Ferris Wheel</b>, <b>Lighthouse Pier Gold (+15)</b>, and a <b>High-Tide Wave</b> every ~45s.</div>
+        <div class="rule-box"><h4>âš¡ Player Powerups</h4><b>Q</b> +20 | <b>E/Space</b> Sprint | <b>M</b> Magnet | <b>R</b> Shield | <b>F</b> Repel. Bots use zero powerups!</div>
+        <div class="rule-box"><h4>ðŸŽ Golden Rush</h4>Every ~30s a giant <b>Gold PiÃ±ata</b> drops with a sky beam. Final 20s = <b>FRENZY!</b></div>
+        <div class="rule-box"><h4>ðŸ’Ž Progressive Revive</h4>1st: <b>1ðŸ’Ž</b> | 2nd: <b>2ðŸ’Ž</b> | 3rd: <b>3ðŸ’Ž</b> | Nth: <b>NðŸ’Ž</b>. 5s window to respawn safely.</div>
       </div>
     </div>
   </div>
@@ -738,8 +738,8 @@
   <div id="lbOverlay" class="overlay hidden">
     <div class="glass modal-card" style="max-width:540px;">
       <div class="modal-head">
-        <div class="modal-title">🏅 Local Leaderboard & Stats</div>
-        <button class="btn btn-pill" data-close="lbOverlay" style="padding:5px 12px;">✕</button>
+        <div class="modal-title">ðŸ… Local Leaderboard & Stats</div>
+        <button class="btn btn-pill" data-close="lbOverlay" style="padding:5px 12px;">âœ•</button>
       </div>
       <div id="lbContent" class="scroll-y" style="display:flex;flex-direction:column;gap:8px;max-height:62vh;"></div>
     </div>
@@ -749,28 +749,28 @@
   <div id="settingsOverlay" class="overlay hidden">
     <div class="glass modal-card" style="max-width:520px;">
       <div class="modal-head">
-        <div class="modal-title">⚙️ Settings & Match Options</div>
-        <button class="btn btn-pill" data-close="settingsOverlay" style="padding:5px 12px;">✕</button>
+        <div class="modal-title">âš™ï¸ Settings & Match Options</div>
+        <button class="btn btn-pill" data-close="settingsOverlay" style="padding:5px 12px;">âœ•</button>
       </div>
       <div class="scroll-y" style="display:flex;flex-direction:column;gap:11px;max-height:70vh;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
-            <label style="font-size:11px;font-weight:900;color:#fca5a5;">Minutes (0–12)</label>
+            <label style="font-size:11px;font-weight:900;color:#fca5a5;">Minutes (0â€“12)</label>
             <input id="setupMin" class="inp" type="number" min="0" max="12" value="2" />
           </div>
           <div>
-            <label style="font-size:11px;font-weight:900;color:#fca5a5;">Seconds (0–59)</label>
+            <label style="font-size:11px;font-weight:900;color:#fca5a5;">Seconds (0â€“59)</label>
             <input id="setupSec" class="inp" type="number" min="0" max="59" value="0" />
           </div>
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#fca5a5;">
-            <span>Total Teams (6–40)</span><span id="setupTeamCountLbl" style="color:var(--gold);">15 Teams</span>
+            <span>Total Teams (6â€“40)</span><span id="setupTeamCountLbl" style="color:var(--gold);">15 Teams</span>
           </div>
           <input id="setupTeamCount" type="range" min="6" max="40" value="15" style="width:100%;accent-color:#ff3b30;" />
         </div>
         <div>
-          <div style="font-size:11px;font-weight:900;color:#fca5a5;margin-bottom:5px;">AI Difficulty (6 Tiers)</div>
+          <div style="font-size:11px;font-weight:900;color:#fca5a5;margin-bottom:5px;">Bot Difficulty (6 Tiers)</div>
           <div class="diff-row" id="setupDiffRow">
             <button class="btn diff-btn" data-diff="Chill">Chill</button>
             <button class="btn diff-btn" data-diff="Very Easy">Very Easy</button>
@@ -812,10 +812,10 @@
   <!-- PAUSE OVERLAY -->
   <div id="pauseOverlay" class="overlay hidden">
     <div class="glass modal-card" style="max-width:340px;text-align:center;">
-      <div class="modal-title" style="justify-content:center;">⏸ Paused</div>
-      <button id="btnResume" class="btn btn-fire btn-pill" style="width:100%;padding:12px;">▶ Resume</button>
-      <button id="btnPauseSettings" class="btn btn-pill" style="width:100%;">⚙️ Settings</button>
-      <button id="btnPauseHome" class="btn btn-pill" style="width:100%;">🏠 Exit Home</button>
+      <div class="modal-title" style="justify-content:center;">â¸ Paused</div>
+      <button id="btnResume" class="btn btn-fire btn-pill" style="width:100%;padding:12px;">â–¶ Resume</button>
+      <button id="btnPauseSettings" class="btn btn-pill" style="width:100%;">âš™ï¸ Settings</button>
+      <button id="btnPauseHome" class="btn btn-pill" style="width:100%;">ðŸ  Exit Home</button>
     </div>
   </div>
 
@@ -832,10 +832,10 @@
       </div>
       <div class="modal-title" style="color:#ff6b35;">ELIMINATED!</div>
       <div style="font-size:13px;color:#fecaca;">
-        Revive #<b id="revNumber">1</b> &nbsp;|&nbsp; Balance: <b id="revBal" style="color:#7dd3fc;">0 💎</b>
+        Revive #<b id="revNumber">1</b> &nbsp;|&nbsp; Balance: <b id="revBal" style="color:#7dd3fc;">0 ðŸ’Ž</b>
       </div>
       <button id="btnDoRevive" class="btn btn-gold btn-pill" style="width:100%;padding:13px;font-size:16px;">
-        💎 REVIVE (<span id="revCost">1</span> 💎)
+        ðŸ’Ž REVIVE (<span id="revCost">1</span> ðŸ’Ž)
       </button>
       <div id="revHint" style="font-size:11px;color:#fca5a5;">Respawns at center with 30% peak crowd + 2s shield</div>
       <button id="btnRevSkip" class="btn btn-pill" style="width:100%;">Skip to Results</button>
@@ -848,26 +848,26 @@
       <div id="endBadge" style="display:inline-block;margin:0 auto;padding:4px 14px;border-radius:999px;background:rgba(251,191,36,0.2);border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:900;">APEX MOBSTER</div>
       <div id="endRankTitle" class="logo-title" style="font-size:38px;">#1 VICTORY</div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
-        <div class="rule-box" style="padding:8px;"><h4>👑 Peak</h4><b id="endPeak">0</b></div>
-        <div class="rule-box" style="padding:8px;"><h4>👥 Final</h4><b id="endFinal">0</b></div>
-        <div class="rule-box" style="padding:8px;"><h4>💀 Wipes</h4><b id="endWipes">0</b></div>
-        <div class="rule-box" style="padding:8px;"><h4>⚡ Converts</h4><b id="endConverts">0</b></div>
+        <div class="rule-box" style="padding:8px;"><h4>ðŸ‘‘ Peak</h4><b id="endPeak">0</b></div>
+        <div class="rule-box" style="padding:8px;"><h4>ðŸ‘¥ Final</h4><b id="endFinal">0</b></div>
+        <div class="rule-box" style="padding:8px;"><h4>ðŸ’€ Wipes</h4><b id="endWipes">0</b></div>
+        <div class="rule-box" style="padding:8px;"><h4>âš¡ Converts</h4><b id="endConverts">0</b></div>
       </div>
       <div class="rule-box" style="display:flex;justify-content:space-between;align-items:center;">
         <span id="endCoinBreakdown" style="font-size:12px;color:#fef3c7;">Placement + Wipes</span>
-        <b id="endCoinsTotal" style="color:var(--gold);font-size:18px;">+0 🪙</b>
+        <b id="endCoinsTotal" style="color:var(--gold);font-size:18px;">+0 ðŸª™</b>
       </div>
       <div class="rule-box" style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12px;color:#fde047;">🎁 Mystery Color Spin Progress</span>
+        <span style="font-size:12px;color:#fde047;">ðŸŽ Mystery Color Spin Progress</span>
         <b id="endMysteryProg" style="color:#fff;">0 / 3</b>
       </div>
       <div id="endNewCh" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(14,116,144,0.24);border:1px solid #38bdf8;border-radius:12px;padding:8px 12px;">
         <span id="endNewChTxt" style="font-size:12px;color:#7dd3fc;font-weight:800;"></span>
-        <button id="btnEndQuickClaim" class="btn btn-gold btn-pill" style="padding:5px 12px;font-size:11px;">Claim All 💎</button>
+        <button id="btnEndQuickClaim" class="btn btn-gold btn-pill" style="padding:5px 12px;font-size:11px;">Claim All ðŸ’Ž</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button id="btnEndHome" class="btn btn-pill" style="padding:12px;">🏠 HOME</button>
-        <button id="btnEndAgain" class="btn btn-play-green btn-pill" style="padding:12px;animation:none;">▶ PLAY AGAIN</button>
+        <button id="btnEndHome" class="btn btn-pill" style="padding:12px;">ðŸ  HOME</button>
+        <button id="btnEndAgain" class="btn btn-play-green btn-pill" style="padding:12px;animation:none;">â–¶ PLAY AGAIN</button>
       </div>
     </div>
   </div>
@@ -907,7 +907,7 @@
   }
 
   /* =====================================================================
-     2. CORE CONSTANTS — 440x440 EMBER DISTRICT 3.0
+     2. CORE CONSTANTS â€” 440x440 EMBER DISTRICT 3.0
   ===================================================================== */
   const SAVE_KEY = "mob_rules_save_v5";
 
@@ -982,24 +982,24 @@
   ];
 
   const SPECIES = [
-    { id:"human", name:"Human", cat:"Classic", icon:"🧑", taunt:"BOOM!", freq:330, anim:"run" },
-    { id:"cat", name:"Cat", cat:"Classic", icon:"🐱", taunt:"MEOW!", freq:620, anim:"hop" },
-    { id:"dog", name:"Dog", cat:"Classic", icon:"🐶", taunt:"WOOF!", freq:240, anim:"trot" },
-    { id:"fox", name:"Fox", cat:"Animals", icon:"🦊", taunt:"YIP!", freq:520, anim:"trot" },
-    { id:"wolf", name:"Wolf", cat:"Animals", icon:"🐺", taunt:"HOWL!", freq:190, anim:"trot" },
-    { id:"bear", name:"Bear", cat:"Animals", icon:"🐻", taunt:"ROAR!", freq:130, anim:"run" },
-    { id:"bot", name:"Unit-01", cat:"Robots", icon:"🤖", taunt:"BEEP!", freq:780, anim:"run" },
-    { id:"drone", name:"Drone-Pup", cat:"Robots", icon:"🛸", taunt:"ZAP!", freq:880, anim:"float" },
-    { id:"star", name:"Star-Kin", cat:"Celestial", icon:"⭐", taunt:"SHINE!", freq:980, anim:"float" },
-    { id:"nova", name:"Nova-Wisp", cat:"Celestial", icon:"💠", taunt:"CHIME!", freq:1040, anim:"float" }
+    { id:"human", name:"Human", cat:"Classic", icon:"ðŸ§‘", taunt:"BOOM!", freq:330, anim:"run" },
+    { id:"cat", name:"Cat", cat:"Classic", icon:"ðŸ±", taunt:"MEOW!", freq:620, anim:"hop" },
+    { id:"dog", name:"Dog", cat:"Classic", icon:"ðŸ¶", taunt:"WOOF!", freq:240, anim:"trot" },
+    { id:"fox", name:"Fox", cat:"Animals", icon:"ðŸ¦Š", taunt:"YIP!", freq:520, anim:"trot" },
+    { id:"wolf", name:"Wolf", cat:"Animals", icon:"ðŸº", taunt:"HOWL!", freq:190, anim:"trot" },
+    { id:"bear", name:"Bear", cat:"Animals", icon:"ðŸ»", taunt:"ROAR!", freq:130, anim:"run" },
+    { id:"bot", name:"Unit-01", cat:"Robots", icon:"ðŸ¤–", taunt:"BEEP!", freq:780, anim:"run" },
+    { id:"drone", name:"Drone-Pup", cat:"Robots", icon:"ðŸ›¸", taunt:"ZAP!", freq:880, anim:"float" },
+    { id:"star", name:"Star-Kin", cat:"Celestial", icon:"â­", taunt:"SHINE!", freq:980, anim:"float" },
+    { id:"nova", name:"Nova-Wisp", cat:"Celestial", icon:"ðŸ’ ", taunt:"CHIME!", freq:1040, anim:"float" }
   ];
 
   const POWERUP_SHOP = [
-    { key:"q", inv:"qInventory", icon:"🔥", name:"+20 Recruits", price:180, desc:"Spawns 20 matching units around your lead runner." },
-    { key:"e", inv:"eInventory", icon:"⚡", name:"Group Sprint", price:120, desc:"5-second turbo speed boost with golden trail." },
-    { key:"m", inv:"mInventory", icon:"🧲", name:"Magnet Aura", price:150, desc:"6-second vacuum pulling neutrals & metals." },
-    { key:"r", inv:"rInventory", icon:"🛡️", name:"Aegis Shield", price:200, desc:"5-second dome blocking PvP, cars & pits." },
-    { key:"f", inv:"fInventory", icon:"💥", name:"Shockwave Repel", price:160, desc:"Pushes nearby larger predator mobs backward." }
+    { key:"q", inv:"qInventory", icon:"ðŸ”¥", name:"+20 Recruits", price:180, desc:"Spawns 20 matching units around your lead runner." },
+    { key:"e", inv:"eInventory", icon:"âš¡", name:"Group Sprint", price:120, desc:"5-second turbo speed boost with golden trail." },
+    { key:"m", inv:"mInventory", icon:"ðŸ§²", name:"Magnet Aura", price:150, desc:"6-second vacuum pulling neutrals & metals." },
+    { key:"r", inv:"rInventory", icon:"ðŸ›¡ï¸", name:"Aegis Shield", price:200, desc:"5-second dome blocking PvP, cars & pits." },
+    { key:"f", inv:"fInventory", icon:"ðŸ’¥", name:"Shockwave Repel", price:160, desc:"Pushes nearby larger predator mobs backward." }
   ];
 
   const FUNKY_NAMES = [
@@ -1966,9 +1966,9 @@
   function spawnStreetPickup() {
     if (streetPickups.length >= 4) return;
     const types = [
-      { kind:"sprint", col:0x38bdf8, label:"⚡" },
-      { kind:"magnet", col:0xa855f7, label:"🧲" },
-      { kind:"squad",  col:0xf97316, label:"🔥" }
+      { kind:"sprint", col:0x38bdf8, label:"âš¡" },
+      { kind:"magnet", col:0xa855f7, label:"ðŸ§²" },
+      { kind:"squad",  col:0xf97316, label:"ðŸ”¥" }
     ];
     const tp = types[Math.floor(Math.random()*types.length)];
     const sp = safeSpot();
@@ -2057,20 +2057,20 @@
       }
       spawnBurst(p.anchor.x, p.anchor.z, p.colorNum, 12);
       spawnShockwave(p.anchor.x, p.anchor.z, p.colorNum);
-      sfxMetal(15); toast("🔥 +20 Recruits!"); persist(true);
+      sfxMetal(15); toast("ðŸ”¥ +20 Recruits!"); persist(true);
     } else if (k === "e") {
       if (save.eInventory <= 0) { toast("Buy more E in Shop!"); return; }
       save.eInventory--; playerStats.pwrUsed++; p.sprintT = 5.0;
       save.stats.sprints = (save.stats.sprints||0) + 1;
-      sfxSprint(); toast("⚡ Group Sprint (5s)!"); persist(true);
+      sfxSprint(); toast("âš¡ Group Sprint (5s)!"); persist(true);
     } else if (k === "m") {
       if (save.mInventory <= 0) { toast("Buy more M in Shop!"); return; }
       save.mInventory--; playerStats.pwrUsed++; p.magnetT = 6.0;
-      sfxMetal(10); toast("🧲 Magnet Aura (6s)!"); persist(true);
+      sfxMetal(10); toast("ðŸ§² Magnet Aura (6s)!"); persist(true);
     } else if (k === "r") {
       if (save.rInventory <= 0) { toast("Buy more R in Shop!"); return; }
       save.rInventory--; playerStats.pwrUsed++; p.invuln = 5.0;
-      sfxMetal(15); toast("🛡️ Aegis Shield (5s)!"); persist(true);
+      sfxMetal(15); toast("ðŸ›¡ï¸ Aegis Shield (5s)!"); persist(true);
     } else if (k === "f") {
       if (save.fInventory <= 0) { toast("Buy more F in Shop!"); return; }
       save.fInventory--; playerStats.pwrUsed++;
@@ -2080,7 +2080,7 @@
         const dx = u.x - p.anchor.x, dz = u.z - p.anchor.z, d = Math.hypot(dx, dz) + 0.01;
         if (d < 34) { u.x += (dx/d)*24; u.z += (dz/d)*24; resolveObs(u); }
       }
-      sfxWipe(); toast("💥 Shockwave Repel!"); persist(true);
+      sfxWipe(); toast("ðŸ’¥ Shockwave Repel!"); persist(true);
     }
   }
 
@@ -2177,7 +2177,7 @@
       const gBadge = document.getElementById("graceBadge");
       if (elapsed < GRACE_SECONDS) {
         gBadge.classList.remove("hidden");
-        gBadge.textContent = `🛡️ TRUCE: ${Math.ceil(GRACE_SECONDS - elapsed)}s`;
+        gBadge.textContent = `ðŸ›¡ï¸ TRUCE: ${Math.ceil(GRACE_SECONDS - elapsed)}s`;
       } else gBadge.classList.add("hidden");
 
       // Final 20s FRENZY Finale
@@ -2185,7 +2185,7 @@
         frenzyTempo = true; restartMusic();
         scene.fog.color.setHex(0x7c1d1d); sunLight.color.setHex(0xff8c42);
         document.getElementById("frenzyBanner").classList.remove("hidden");
-        toast("🔥 FINAL 20s FRENZY!");
+        toast("ðŸ”¥ FINAL 20s FRENZY!");
       }
     }
 
@@ -2222,7 +2222,7 @@
         beam.position.y = 30; grp.add(box, beam); grp.position.set(sp.x,0,sp.z); scene.add(grp);
         goldenRush = { x:sp.x, z:sp.z, grp, box };
         document.getElementById("rushBanner").classList.remove("hidden");
-        toast("🎁 GOLDEN RUSH DROP!");
+        toast("ðŸŽ GOLDEN RUSH DROP!");
       }
       if (goldenRush) {
         goldenRush.box.rotation.y += dt * 2.5;
@@ -2236,7 +2236,7 @@
           spawnShockwave(goldenRush.x, goldenRush.z, 0xfbbf24);
           scene.remove(goldenRush.grp); goldenRush = null;
           document.getElementById("rushBanner").classList.add("hidden");
-          sfxMetal(15); toast("🎁 GOLDEN RUSH +25!");
+          sfxMetal(15); toast("ðŸŽ GOLDEN RUSH +25!");
         }
       }
     }
@@ -2326,11 +2326,11 @@
         if (p.taken) continue; p.m.rotation.y += dt * 2.4;
         if (me.anchor && (me.anchor.x-p.x)**2 + (me.anchor.z-p.z)**2 < 14) {
           p.taken = true; scene.remove(p.m);
-          if (p.kind === "sprint") { me.sprintT = 5.0; sfxSprint(); toast("⚡ Street Sprint (5s)!"); }
-          else if (p.kind === "magnet") { me.magnetT = 5.0; sfxMetal(10); toast("🧲 Street Magnet (5s)!"); }
+          if (p.kind === "sprint") { me.sprintT = 5.0; sfxSprint(); toast("âš¡ Street Sprint (5s)!"); }
+          else if (p.kind === "magnet") { me.magnetT = 5.0; sfxMetal(10); toast("ðŸ§² Street Magnet (5s)!"); }
           else {
             for (let k = 0; k < 15; k++) { const a = (k/15)*Math.PI*2; spawnUnit(me.anchor.x+Math.cos(a)*2.5, me.anchor.z+Math.sin(a)*2.5, 0, me.species, me.colorNum, false); }
-            sfxMetal(15); toast("🔥 Mega-Squad Crate +15!");
+            sfxMetal(15); toast("ðŸ”¥ Mega-Squad Crate +15!");
           }
         }
       }
@@ -2376,7 +2376,7 @@
       }
     }
 
-    // 6 AI Difficulty Tiers (Zero AI Powerups)
+    // 6 Bot Difficulty Tiers (Zero Bot Powerups)
     const reactMap = { "Chill":0.85, "Very Easy":0.60, "Easy":0.42, "Medium":0.26, "Hard":0.16, "Apex":0.10 };
     const react = reactMap[difficulty] || 0.26;
     for (let i = (state === "play" ? 1 : 0); i < teams.length; i++) {
@@ -2547,9 +2547,9 @@
           spawnBurst(m.x, m.z, metalColors[m.val], 10); spawnShockwave(m.x, m.z, metalColors[m.val]);
           if (t.isPlayer) {
             sfxMetal(m.val);
-            if (m.val === 15) { save.stats.gold++; playerStats.metalG=true; if (m.isPier) playerStats.pierGolds++; toast("🥇 GOLD +15!"); spawnWorldPopup(m.x, m.z, "+15 GOLD!", "#fbbf24"); }
-            else if (m.val === 10) { save.stats.silver++; playerStats.metalS=true; toast("🥈 SILVER +10!"); spawnWorldPopup(m.x, m.z, "+10 SILVER!", "#e2e8f0"); }
-            else { save.stats.copper++; playerStats.metalC=true; toast("🥉 COPPER +5!"); spawnWorldPopup(m.x, m.z, "+5 COPPER!", "#fb923c"); }
+            if (m.val === 15) { save.stats.gold++; playerStats.metalG=true; if (m.isPier) playerStats.pierGolds++; toast("ðŸ¥‡ GOLD +15!"); spawnWorldPopup(m.x, m.z, "+15 GOLD!", "#fbbf24"); }
+            else if (m.val === 10) { save.stats.silver++; playerStats.metalS=true; toast("ðŸ¥ˆ SILVER +10!"); spawnWorldPopup(m.x, m.z, "+10 SILVER!", "#e2e8f0"); }
+            else { save.stats.copper++; playerStats.metalC=true; toast("ðŸ¥‰ COPPER +5!"); spawnWorldPopup(m.x, m.z, "+5 COPPER!", "#fb923c"); }
           }
           break;
         }
@@ -2583,7 +2583,7 @@
       if (matchDur - matchTime <= 10) playerStats.first10++;
       sfxPop(Math.min(18, playerStats.combo * 0.5));
       if (playerStats.combo === 5) spawnWorldPopup(u.x, u.z, "x5 COMBO!", "#fde047");
-      else if (playerStats.combo === 10) { spawnWorldPopup(u.x, u.z, "x10 MASSIVE!", "#ff6b35"); spawnEmojiBubble(u.x, u.z, "🔥"); }
+      else if (playerStats.combo === 10) { spawnWorldPopup(u.x, u.z, "x10 MASSIVE!", "#ff6b35"); spawnEmojiBubble(u.x, u.z, "ðŸ”¥"); }
     }
     if (loser) {
       loser.count--;
@@ -2601,7 +2601,7 @@
           playerStats.wipes++; save.stats.wipes++; hitStop = 0.04; shakeAmt = 1.1; sfxWipe();
           playerStats.speciesTaunts.add(loser.species); sfxTaunt(sp.freq);
           spawnWorldPopup(winner.cx, winner.cz, "WIPE +10!", "#ff6b35");
-          spawnEmojiBubble(winner.cx, winner.cz, "😎");
+          spawnEmojiBubble(winner.cx, winner.cz, "ðŸ˜Ž");
           for (const uu of units) if (!uu.dead && uu.teamId === winner.id) uu.leap = 1.0;
         }
         if (loser.isPlayer && state === "play") handlePlayerDeath();
@@ -2610,7 +2610,7 @@
   }
 
   /* =====================================================================
-     12. PROGRESSIVE DIAMOND REVIVE (1💎, 2💎, 3💎...) & END SCREEN
+     12. PROGRESSIVE DIAMOND REVIVE (1ðŸ’Ž, 2ðŸ’Ž, 3ðŸ’Ž...) & END SCREEN
   ===================================================================== */
   function handlePlayerDeath() {
     state = "revive";
@@ -2618,7 +2618,7 @@
     revCountdown = 5;
     document.getElementById("revNumber").textContent = cost;
     document.getElementById("revCost").textContent = cost;
-    document.getElementById("revBal").textContent = save.diamonds + " 💎";
+    document.getElementById("revBal").textContent = save.diamonds + " ðŸ’Ž";
     document.getElementById("btnDoRevive").disabled = save.diamonds < cost;
     document.getElementById("reviveCountdownNum").textContent = "5";
     document.getElementById("revRingArc").style.strokeDashoffset = "0";
@@ -2645,7 +2645,7 @@
       spawnUnit(Math.cos(a)*2.6, -16+Math.sin(a)*2.6, 0, me.species, me.colorNum, false);
     }
     document.getElementById("reviveOverlay").classList.add("hidden");
-    state = "play"; persist(true); toast("💎 Revived! 2s Shield!");
+    state = "play"; persist(true); toast("ðŸ’Ž Revived! 2s Shield!");
   });
   document.getElementById("btnRevSkip").addEventListener("click", () => {
     if (revInterval) { clearInterval(revInterval); revInterval = null; }
@@ -2683,18 +2683,18 @@
     addChProg("h10", save.stats.wipes, true); addChProg("h11", save.stats.converts, true);
     persist(true);
 
-    document.getElementById("endBadge").textContent = rank===1 ? "👑 INFERNO BOSS" : playerStats.pierGolds>0 ? "🏴‍☠️ PIER BANDIT" : "⚔️ MOB RUSH PRO";
+    document.getElementById("endBadge").textContent = rank===1 ? "ðŸ‘‘ INFERNO BOSS" : playerStats.pierGolds>0 ? "ðŸ´â€â˜ ï¸ PIER BANDIT" : "âš”ï¸ MOB RUSH PRO";
     document.getElementById("endRankTitle").textContent = rank===1 ? "#1 VICTORY" : `#${rank} PLACE`;
     document.getElementById("endPeak").textContent = playerStats.peak;
     document.getElementById("endFinal").textContent = me.count;
     document.getElementById("endWipes").textContent = playerStats.wipes;
     document.getElementById("endConverts").textContent = playerStats.converts;
-    document.getElementById("endCoinsTotal").textContent = `+${coins} 🪙`;
+    document.getElementById("endCoinsTotal").textContent = `+${coins} ðŸª™`;
     document.getElementById("endMysteryProg").textContent = `${save.mysteryMatches} / 3`;
 
     const ready = readyChallengeCount();
     const chEl = document.getElementById("endNewCh");
-    if (ready > 0) { document.getElementById("endNewChTxt").textContent = `💎 ${ready} Quest(s) ready!`; chEl.classList.remove("hidden"); }
+    if (ready > 0) { document.getElementById("endNewChTxt").textContent = `ðŸ’Ž ${ready} Quest(s) ready!`; chEl.classList.remove("hidden"); }
     else chEl.classList.add("hidden");
 
     document.getElementById("hud").classList.add("hidden");
@@ -2752,7 +2752,7 @@
       if (flyoverT >= 3.4) {
         document.getElementById("countdownOverlay").classList.add("hidden");
         document.getElementById("hud").classList.remove("hidden");
-        state = "play"; toast("🛡️ 20s TRUCE! Recruit neutrals!");
+        state = "play"; toast("ðŸ›¡ï¸ 20s TRUCE! Recruit neutrals!");
       }
     } else if (state === "play" && me && me.alive && me.anchor) {
       const z = 50 + Math.min(58, Math.sqrt(me.count) * 2.5);
@@ -2876,7 +2876,7 @@
       document.getElementById("hudTimer").textContent = `${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")}`;
       const rk = sorted.findIndex(t => t.id === 0) + 1;
       document.getElementById("hudRank").textContent = `#${rk} / ${teams.length}`;
-      document.getElementById("hudMyCount").textContent = `👥 ${me ? me.count : 0}`;
+      document.getElementById("hudMyCount").textContent = `ðŸ‘¥ ${me ? me.count : 0}`;
       document.getElementById("hudBoard").innerHTML = sorted.slice(0,5).map(t => `
         <div class="hud-board-row ${t.isPlayer?"me":""}">
           <span style="display:flex;align-items:center;gap:5px;overflow:hidden;"><span class="dot" style="background:${t.colorHex};"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;">${t.isPlayer?"YOU":t.name}</span></span>
@@ -2931,7 +2931,7 @@
       return `<div class="color-card ${active?"active":""}" data-col="${c.id}">
         <div class="color-swatch" style="background:${c.hex};"></div>
         <div style="font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
-        <div style="font-size:10px;font-weight:900;color:${active?"#fbbf24":owned?"#86efac":"#fca5a5"};">${active?"Equipped":owned?"Equip":"🪙 "+c.price}</div>
+        <div style="font-size:10px;font-weight:900;color:${active?"#fbbf24":owned?"#86efac":"#fca5a5"};">${active?"Equipped":owned?"Equip":"ðŸª™ "+c.price}</div>
       </div>`;
     }).join("");
     document.querySelectorAll("#skinSpeciesGrid [data-sp]").forEach(el => el.addEventListener("click", () => {
@@ -2954,7 +2954,7 @@
         <div><h4>${p.icon} ${p.name} (${p.key.toUpperCase()})</h4><div style="font-size:11px;color:#fecaca;">${p.desc}</div></div>
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <b style="color:#86efac;">Owned: ${save[p.inv]}</b>
-          <button class="btn btn-gold btn-pill" data-buypwr="${p.inv}" data-price="${p.price}" style="padding:5px 12px;font-size:11px;">Buy 🪙${p.price}</button>
+          <button class="btn btn-gold btn-pill" data-buypwr="${p.inv}" data-price="${p.price}" style="padding:5px 12px;font-size:11px;">Buy ðŸª™${p.price}</button>
         </div>
       </div>`).join("");
     document.getElementById("shopColorsPane").innerHTML = COLORS.map(c => {
@@ -2962,7 +2962,7 @@
       return `<div class="color-card ${active?"active":""}" data-scol="${c.id}">
         <div class="color-swatch" style="background:${c.hex};"></div>
         <div style="font-size:10px;font-weight:800;">${c.name}</div>
-        <div style="font-size:10px;font-weight:900;color:${active?"#fbbf24":owned?"#86efac":"#fca5a5"};">${active?"Equipped":owned?"Equip":"🪙 "+c.price}</div>
+        <div style="font-size:10px;font-weight:900;color:${active?"#fbbf24":owned?"#86efac":"#fca5a5"};">${active?"Equipped":owned?"Equip":"ðŸª™ "+c.price}</div>
       </div>`;
     }).join("");
     document.querySelectorAll("[data-buypwr]").forEach(b => b.addEventListener("click", () => {
@@ -2995,7 +2995,7 @@
       return `<div class="ch-item ${rdy?"ready":""}">
         <div style="flex:1;"><div style="font-size:12px;font-weight:900;color:#fef3c7;">${c.name} <span style="font-size:10px;color:#fca5a5;">(${c.tier})</span></div>
         <div style="font-size:11px;color:#fecaca;">${c.desc}</div><div class="ch-bar"><div style="width:${(pr/c.g*100).toFixed(0)}%;"></div></div></div>
-        <button class="btn ${rdy?"btn-gold":""} btn-pill" data-claim="${c.id}" ${rdy?"":"disabled"} style="padding:6px 12px;font-size:11px;">${cl?"✓":rdy?`Claim ${c.r}💎`:`${pr}/${c.g}`}</button>
+        <button class="btn ${rdy?"btn-gold":""} btn-pill" data-claim="${c.id}" ${rdy?"":"disabled"} style="padding:6px 12px;font-size:11px;">${cl?"âœ“":rdy?`Claim ${c.r}ðŸ’Ž`:`${pr}/${c.g}`}</button>
       </div>`;
     }).join("");
     document.querySelectorAll("[data-claim]").forEach(b => b.addEventListener("click", () => {
@@ -3009,13 +3009,13 @@
     const runs = save.recentRuns || [];
     document.getElementById("lbContent").innerHTML = `
       <div class="rules-grid">
-        <div class="rule-box"><h4>👑 Best Crowd</h4><b>${save.bestPeople} People</b></div>
-        <div class="rule-box"><h4>🏆 Wins / Matches</h4><b>${save.stats.wins||0} / ${save.stats.matches||0}</b></div>
-        <div class="rule-box"><h4>💀 Total Wipes</h4><b>${save.stats.wipes||0}</b></div>
-        <div class="rule-box"><h4>⚡ Total Converts</h4><b>${save.stats.converts||0}</b></div>
+        <div class="rule-box"><h4>ðŸ‘‘ Best Crowd</h4><b>${save.bestPeople} People</b></div>
+        <div class="rule-box"><h4>ðŸ† Wins / Matches</h4><b>${save.stats.wins||0} / ${save.stats.matches||0}</b></div>
+        <div class="rule-box"><h4>ðŸ’€ Total Wipes</h4><b>${save.stats.wipes||0}</b></div>
+        <div class="rule-box"><h4>âš¡ Total Converts</h4><b>${save.stats.converts||0}</b></div>
       </div>
       <div style="font-size:12px;font-weight:900;color:#fde047;margin-top:6px;">Recent Runs</div>
-      ${runs.length ? runs.map((r,i) => `<div class="ch-item"><b>#${r.rank} Place</b><span>Peak: ${r.peak}</span><span>Wipes: ${r.wipes}</span><b style="color:var(--gold);">+${r.coins}🪙</b></div>`).join("") : `<div style="font-size:12px;color:#fca5a5;">Play a match to record your first run!</div>`}
+      ${runs.length ? runs.map((r,i) => `<div class="ch-item"><b>#${r.rank} Place</b><span>Peak: ${r.peak}</span><span>Wipes: ${r.wipes}</span><b style="color:var(--gold);">+${r.coins}ðŸª™</b></div>`).join("") : `<div style="font-size:12px;color:#fca5a5;">Play a match to record your first run!</div>`}
     `;
   }
 
@@ -3027,7 +3027,7 @@
     document.getElementById("volSlider").value = Math.round(save.settings.vol*100);
     document.getElementById("volPct").textContent = Math.round(save.settings.vol*100)+"%";
     document.getElementById("trackButtons").innerHTML = TRACKS.map((tr,i) => `
-      <button class="btn ${save.settings.track===i?"btn-fire":""}" data-track="${i}" style="font-size:11px;padding:7px;">🎵 ${tr.name}</button>`).join("");
+      <button class="btn ${save.settings.track===i?"btn-fire":""}" data-track="${i}" style="font-size:11px;padding:7px;">ðŸŽµ ${tr.name}</button>`).join("");
     document.querySelectorAll("[data-track]").forEach(b => b.addEventListener("click", () => {
       sfxClick(); save.settings.track = Number(b.dataset.track); persist(true); restartMusic(); renderSettings();
     }));
@@ -3064,14 +3064,14 @@
       if (unowned.length > 0) {
         const won = unowned[Math.floor(Math.random()*unowned.length)];
         save.ownedColors.push(won.id); save.color = won.id;
-        toast(`🎨 Mystery Spin Won: ${won.name}!`);
-      } else { save.coins += 300; toast("🎁 +300 Coins!"); }
+        toast(`ðŸŽ¨ Mystery Spin Won: ${won.name}!`);
+      } else { save.coins += 300; toast("ðŸŽ +300 Coins!"); }
       sfxMetal(15); persist(true); refreshHome(); return;
     }
     const today = new Date().toDateString();
     if (save.lastDaily !== today) {
       save.lastDaily = today; save.coins += 200; save.diamonds += 1;
-      sfxMetal(15); toast("🎁 Daily Reward: +200🪙 & +1💎!"); persist(true); refreshHome();
+      sfxMetal(15); toast("ðŸŽ Daily Reward: +200ðŸª™ & +1ðŸ’Ž!"); persist(true); refreshHome();
     } else toast(`Play ${3-(save.mysteryMatches||0)} more match(es) for Mystery Spin!`);
   });
 
@@ -3092,13 +3092,13 @@
   document.getElementById("btnClaimAll").addEventListener("click", () => {
     let gain = 0;
     for (const c of CHALLENGES) if (!save.chClaimed.includes(c.id) && (save.chProg[c.id]||0) >= c.g) { save.chClaimed.push(c.id); gain += c.r; }
-    if (gain > 0) { save.diamonds += gain; sfxMetal(15); toast(`Claimed +${gain}💎!`); persist(true); renderChallenges(); refreshHome(); }
+    if (gain > 0) { save.diamonds += gain; sfxMetal(15); toast(`Claimed +${gain}ðŸ’Ž!`); persist(true); renderChallenges(); refreshHome(); }
     else toast("No quests ready!");
   });
   document.getElementById("btnEndQuickClaim").addEventListener("click", () => {
     let gain = 0;
     for (const c of CHALLENGES) if (!save.chClaimed.includes(c.id) && (save.chProg[c.id]||0) >= c.g) { save.chClaimed.push(c.id); gain += c.r; }
-    if (gain > 0) { save.diamonds += gain; sfxMetal(15); toast(`Claimed +${gain}💎!`); document.getElementById("endNewCh").classList.add("hidden"); persist(true); refreshHome(); }
+    if (gain > 0) { save.diamonds += gain; sfxMetal(15); toast(`Claimed +${gain}ðŸ’Ž!`); document.getElementById("endNewCh").classList.add("hidden"); persist(true); refreshHome(); }
   });
   document.getElementById("setupTeamCount").addEventListener("input", e => { document.getElementById("setupTeamCountLbl").textContent = e.target.value + " Teams"; });
   document.querySelectorAll(".diff-btn").forEach(b => b.addEventListener("click", () => {
@@ -3119,7 +3119,7 @@
   const toggleAllMute = () => {
     const any = save.settings.music || save.settings.sfx;
     save.settings.music = !any; save.settings.sfx = !any;
-    const ic = save.settings.music ? "🔊" : "🔇";
+    const ic = save.settings.music ? "ðŸ”Š" : "ðŸ”‡";
     document.getElementById("btnHudMute").textContent = ic; document.getElementById("btnHomeMute").textContent = ic;
     restartMusic(); persist(true);
   };
